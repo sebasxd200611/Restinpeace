@@ -21,7 +21,7 @@
             outline: none;
         }
 
-        .forest-scene img {
+        .forest-scene > img {
             display: block;
             width: 100%;
             height: 100%;
@@ -78,6 +78,7 @@
         }
 
         .arrow-left,
+        .arrow-center,
         .arrow-right {
             top: 72%;
         }
@@ -91,6 +92,45 @@
             left: 81%;
             --arrow-angle: 84deg;
         }
+
+        .arrow-center {
+            left: 50%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #8c808f;
+            cursor: pointer;
+            --arrow-angle: -4deg;
+        }
+
+        .arrow-center::before { background: #38313b; }
+        .arrow-center:focus-visible,
+        .arrow-center:active { color: #aca0ae; }
+
+        @media (hover: hover) {
+            .arrow-center:hover { color: #aca0ae; }
+        }
+
+        .forest-drawing {
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            left: 50%;
+            width: min(50vw, 27dvh, 16rem);
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            background: #686868;
+            pointer-events: none;
+        }
+
+        .forest-fault .arrow-left,
+        .forest-fault .arrow-right,
+        .forest-blackout .arrow-center,
+        .forest-blackout > img {
+            visibility: hidden;
+        }
+
+        .forest-scene.forest-blackout { background: #000; }
 
         .arrow-back {
             left: max(1rem, env(safe-area-inset-left));
@@ -123,7 +163,7 @@
                 background: linear-gradient(#060908db, #060908db), var(--forest-photo) center / cover;
             }
 
-            .forest-scene img {
+            .forest-scene > img {
                 position: absolute;
                 left: 0;
                 top: 46%;
@@ -132,21 +172,23 @@
                 mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
             }
 
-            #cruce img {
+            #cruce > img {
                 height: min(100%, 85vw);
             }
 
-            #izquierda img {
+            #izquierda > img {
                 object-position: 29% center;
             }
 
             .arrow-left,
+            .arrow-center,
             .arrow-right {
                 top: clamp(64%, calc(46% + 24vw), 72%);
             }
 
             .arrow-left { left: 23%; }
             .arrow-right { left: 77%; }
+            .forest-drawing { top: 46%; }
 
             .arrow-back {
                 left: 50%;
@@ -156,6 +198,15 @@
         }
 
         @media (prefers-reduced-motion: no-preference) {
+            .forest-fault:not(.forest-blackout)::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: #000;
+                pointer-events: none;
+                animation: forest-flicker var(--fault-duration) step-end forwards;
+            }
+
             .forest-scene:not([hidden]) {
                 animation: forest-reveal 500ms ease-out;
             }
@@ -165,7 +216,7 @@
                     animation: none;
                 }
 
-                .forest-scene:not([hidden]) img {
+                .forest-scene:not([hidden]) > img {
                     animation: forest-mobile-reveal 220ms ease-out;
                 }
             }
@@ -196,6 +247,11 @@
             }
         }
 
+        @keyframes forest-flicker {
+            0%, 32%, 76%, 100% { opacity: 0; }
+            20%, 65% { opacity: 1; }
+        }
+
         @keyframes forest-reveal {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -224,7 +280,9 @@
         </section>
         <section id="cruce" class="forest-scene" aria-label="Cruce nocturno" tabindex="-1" hidden>
             <img src="forest-crossroads.jpg" width="288" height="192" alt="Una estrellita de plástico cuelga de un cordón rojo junto al sendero izquierdo. Al fondo del camino central parece haber una sombra entre los troncos">
+            <div id="forest-drawing" class="forest-drawing" role="img" aria-label="Espacio gris reservado para un dibujo" hidden></div>
             <a class="forest-arrow arrow-left" href="#izquierda" aria-label="Tomar el sendero izquierdo"></a>
+            <button type="button" class="forest-arrow arrow-center" aria-label="Intentar avanzar por el sendero central" aria-controls="forest-drawing" aria-expanded="false"></button>
             <a class="forest-arrow arrow-right" href="#derecha" aria-label="Tomar el sendero derecho"></a>
         </section>
         <section id="izquierda" class="forest-scene" aria-label="Sendero izquierdo" tabindex="-1" hidden>
@@ -238,22 +296,64 @@
     </main>
     <!-- CC0: "bubbles 'pop'" by farfadet46 (OpenGameArt) and "footsteps - leaves 01.wav" by Anthousai (Freesound). -->
     <audio id="forest-arrow-sound" src="forest-arrow.mp3" preload="auto"></audio>
+    <audio id="forest-error-sound" src="forest-error.mp3" preload="auto"></audio>
     <script>
         const scenes = Array.from(document.querySelectorAll('.forest-scene'));
+        const crossroads = document.getElementById('cruce');
         const arrowSound = document.getElementById('forest-arrow-sound');
+        const errorSound = document.getElementById('forest-error-sound');
+        const centerArrow = document.querySelector('.arrow-center');
+        const drawing = document.getElementById('forest-drawing');
+        const faultDuration = 5000;
+        crossroads.style.setProperty('--fault-duration', `${faultDuration}ms`);
+        let drawingReveal;
+
+        function playForestSound(sound, previousSound) {
+            previousSound.pause();
+            sound.currentTime = 0;
+            // The interaction still works if the browser blocks audio.
+            sound.play().catch(() => {});
+        }
+
+        function showCrossroadsFault(revealed, animate = false) {
+            drawingReveal?.cancel();
+            crossroads.classList.toggle('forest-fault', revealed);
+            crossroads.classList.toggle('forest-blackout', revealed && !animate);
+            drawing.hidden = !revealed;
+            centerArrow.setAttribute('aria-expanded', String(revealed));
+            centerArrow.setAttribute('aria-disabled', String(revealed));
+
+            if (!animate) {
+                errorSound.pause();
+                return;
+            }
+
+            drawingReveal = drawing.animate({ opacity: [0, 1] }, faultDuration);
+            drawingReveal.onfinish = () => {
+                crossroads.classList.add('forest-blackout');
+                errorSound.pause();
+            };
+            playForestSound(errorSound, arrowSound);
+        }
+
+        centerArrow.addEventListener('click', () => {
+            if (!drawing.hidden) return;
+
+            history.pushState({ crossroadsFault: true }, '');
+            showCrossroadsFault(true, true);
+            crossroads.focus({ preventScroll: true });
+        });
 
         function isPlainClick(event) {
             return !event.defaultPrevented && event.button === 0
                 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
         }
 
-        for (const link of document.querySelectorAll('.forest-arrow')) {
+        for (const link of document.querySelectorAll('a.forest-arrow')) {
             link.addEventListener('click', event => {
                 if (!isPlainClick(event)) return;
 
-                arrowSound.currentTime = 0;
-                // The scene must still change if the browser blocks audio.
-                arrowSound.play().catch(() => {});
+                playForestSound(arrowSound, errorSound);
 
                 if (link.closest('#cruce')) {
                     event.preventDefault();
@@ -268,6 +368,7 @@
 
         function showScene(moveFocus) {
             const activeScene = scenes.find(scene => '#' + scene.id === location.hash) ?? scenes[0];
+            showCrossroadsFault(activeScene === crossroads && history.state?.crossroadsFault === true);
             for (const scene of scenes) {
                 scene.hidden = scene !== activeScene;
             }
@@ -275,6 +376,7 @@
         }
 
         window.addEventListener('hashchange', () => showScene(true));
+        window.addEventListener('popstate', () => showScene(true));
         showScene(false);
     </script>
 </body>
