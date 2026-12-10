@@ -30,12 +30,19 @@
         }
 
         .forest-arrow {
+            --arrow-shadow: #492050;
             position: absolute;
             z-index: 1;
             display: grid;
             place-items: center;
+            box-sizing: border-box;
             width: 3rem;
             height: 3rem;
+            border: solid currentColor;
+            border-width: 2px 1px 2px 2px;
+            border-radius: 2px 0 2px 1px;
+            background: #060908a6;
+            box-shadow: 2px 2px 0 var(--arrow-shadow);
             transform: translate(-50%, -50%);
             color: #ff32a5;
             -webkit-tap-highlight-color: transparent;
@@ -54,7 +61,7 @@
         }
 
         .forest-arrow::before {
-            background: #492050;
+            background: var(--arrow-shadow);
             transform: translate(2px, 2px) rotate(var(--arrow-angle, -8deg));
         }
 
@@ -96,14 +103,12 @@
         .arrow-center {
             left: 50%;
             padding: 0;
-            border: 0;
-            background: transparent;
             color: #8c808f;
             cursor: pointer;
             --arrow-angle: -4deg;
+            --arrow-shadow: #38313b;
         }
 
-        .arrow-center::before { background: #38313b; }
         .arrow-center:focus-visible,
         .arrow-center:active { color: #aca0ae; }
 
@@ -402,11 +407,13 @@
     <!-- CC0: "bubbles 'pop'" by farfadet46 (OpenGameArt) and "footsteps - leaves 01.wav" by Anthousai (Freesound). -->
     <audio id="forest-arrow-sound" src="forest-arrow.mp3" preload="auto"></audio>
     <audio id="forest-error-sound" src="forest-error.mp3" preload="auto"></audio>
+    <audio id="forest-poster-song" src="forest-mara-song.mp3" preload="auto"></audio>
     <script>
         const scenes = Array.from(document.querySelectorAll('.forest-scene'));
         const crossroads = document.getElementById('cruce');
         const arrowSound = document.getElementById('forest-arrow-sound');
         const errorSound = document.getElementById('forest-error-sound');
+        const posterSong = document.getElementById('forest-poster-song');
         const centerArrow = document.querySelector('.arrow-center');
         const poster = document.getElementById('forest-poster');
         const faces = document.getElementById('forest-faces');
@@ -446,11 +453,20 @@
             player.play().then(() => { videoPlayButton.hidden = true; }).catch(() => {});
         });
 
-        player.addEventListener('ended', () => { video.hidden = true; });
+        player.addEventListener('playing', () => {
+            if (!video.hidden && !player.paused) posterSong.play().catch(() => {});
+        });
+
+        player.addEventListener('ended', () => {
+            posterSong.pause();
+            video.hidden = true;
+        });
 
         function showCrossroadsFault(revealed, animate = false) {
             posterReveal?.cancel();
             clearTimeout(questionTimer);
+            posterSong.pause();
+            posterSong.currentTime = 0;
             video.hidden = true;
             videoPlayButton.hidden = true;
             player.pause();
@@ -465,7 +481,10 @@
 
             if (!animate) {
                 errorSound.pause();
-                if (revealed) showForestVideo();
+                if (revealed) {
+                    posterSong.currentTime = faultDuration / 1000;
+                    showForestVideo();
+                }
                 return;
             }
 
@@ -473,10 +492,12 @@
             posterReveal.onfinish = () => {
                 crossroads.classList.add('forest-blackout');
                 errorSound.pause();
+                posterSong.pause();
                 faces.hidden = false;
                 question.hidden = false;
             };
             playForestSound(errorSound, arrowSound);
+            posterSong.play().catch(() => {});
         }
 
         question.addEventListener('animationend', () => {
