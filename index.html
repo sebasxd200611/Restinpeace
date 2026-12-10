@@ -111,16 +111,70 @@
             .arrow-center:hover { color: #aca0ae; }
         }
 
-        .forest-drawing {
+        .forest-poster,
+        .forest-faces,
+        .forest-question {
             position: absolute;
             z-index: 1;
             top: 50%;
             left: 50%;
-            width: min(50vw, 27dvh, 16rem);
-            aspect-ratio: 1;
             transform: translate(-50%, -50%);
-            background: #686868;
             pointer-events: none;
+        }
+
+        .forest-poster img {
+            display: block;
+            width: auto;
+            height: min(64vw, 28dvh, 17rem);
+        }
+
+        #cruce {
+            --faces-duration: 5s;
+            --poster-duration: 2s;
+        }
+
+        .forest-faces:not([hidden]) {
+            display: grid;
+            --window-start: visible;
+            --window-end: hidden;
+            animation: forest-visibility-window var(--faces-duration) step-end both;
+        }
+
+        .forest-faces:not([hidden]) + .forest-poster {
+            visibility: hidden;
+            --window-start: visible;
+            --window-end: hidden;
+            animation: forest-visibility-window var(--poster-duration) step-end var(--faces-duration) forwards;
+        }
+
+        .forest-question {
+            color: #ded9d4;
+            font: 700 clamp(4rem, min(22vw, 18dvh), 8rem)/1 "Courier New", monospace;
+        }
+
+        .forest-faces:not([hidden]) ~ .forest-question {
+            --window-start: hidden;
+            --window-end: visible;
+            animation: forest-visibility-window calc(var(--faces-duration) + var(--poster-duration)) step-end both;
+        }
+
+        .forest-faces img {
+            --odd-second: visible;
+            --even-second: hidden;
+            grid-area: 1 / 1;
+            width: min(64vw, 28dvh, 17rem);
+            aspect-ratio: 1;
+            object-fit: contain;
+            image-rendering: pixelated;
+            animation: forest-faces-alternate var(--faces-duration) step-end both;
+        }
+
+        /* Align the drawings despite the blue cutout's wider transparent margin. */
+        .forest-faces img:first-child { transform: translate(0.5%, 0.5%) scale(1.06); }
+
+        .forest-faces img + img {
+            --odd-second: hidden;
+            --even-second: visible;
         }
 
         .forest-fault .arrow-left,
@@ -188,7 +242,9 @@
 
             .arrow-left { left: 23%; }
             .arrow-right { left: 77%; }
-            .forest-drawing { top: 46%; }
+            .forest-poster,
+            .forest-faces,
+            .forest-question { top: 46%; }
 
             .arrow-back {
                 left: 50%;
@@ -252,6 +308,17 @@
             20%, 65% { opacity: 1; }
         }
 
+        @keyframes forest-visibility-window {
+            from { visibility: var(--window-start); }
+            to { visibility: var(--window-end); }
+        }
+
+        @keyframes forest-faces-alternate {
+            0%, 40%, 80% { visibility: var(--odd-second); }
+            20%, 60% { visibility: var(--even-second); }
+            100% { visibility: hidden; }
+        }
+
         @keyframes forest-reveal {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -280,9 +347,16 @@
         </section>
         <section id="cruce" class="forest-scene" aria-label="Cruce nocturno" tabindex="-1" hidden>
             <img src="forest-crossroads.jpg" width="288" height="192" alt="Una estrellita de plástico cuelga de un cordón rojo junto al sendero izquierdo. Al fondo del camino central parece haber una sombra entre los troncos">
-            <div id="forest-drawing" class="forest-drawing" role="img" aria-label="Espacio gris reservado para un dibujo" hidden></div>
+            <div id="forest-faces" class="forest-faces" role="img" aria-label="Dos caras llorando se alternan, una azul y una morada." hidden>
+                <img src="cara-azul.png" alt="">
+                <img src="cara-morada.png" alt="">
+            </div>
+            <div id="forest-poster" class="forest-poster" hidden>
+                <img src="cartel-mara-velden-recortado.png" width="1081" height="1455" lang="en" alt="Missing: Mara Velden, age 17. Long black hair, dark brown eyes, medium brown skin. Last seen near the woods. Have you seen her?">
+            </div>
+            <div id="forest-question" class="forest-question" role="img" aria-label="Signo de interrogación" hidden>?</div>
             <a class="forest-arrow arrow-left" href="#izquierda" aria-label="Tomar el sendero izquierdo"></a>
-            <button type="button" class="forest-arrow arrow-center" aria-label="Intentar avanzar por el sendero central" aria-controls="forest-drawing" aria-expanded="false"></button>
+            <button type="button" class="forest-arrow arrow-center" aria-label="Intentar avanzar por el sendero central" aria-controls="forest-poster forest-faces forest-question" aria-expanded="false"></button>
             <a class="forest-arrow arrow-right" href="#derecha" aria-label="Tomar el sendero derecho"></a>
         </section>
         <section id="izquierda" class="forest-scene" aria-label="Sendero izquierdo" tabindex="-1" hidden>
@@ -303,10 +377,12 @@
         const arrowSound = document.getElementById('forest-arrow-sound');
         const errorSound = document.getElementById('forest-error-sound');
         const centerArrow = document.querySelector('.arrow-center');
-        const drawing = document.getElementById('forest-drawing');
+        const poster = document.getElementById('forest-poster');
+        const faces = document.getElementById('forest-faces');
+        const question = document.getElementById('forest-question');
         const faultDuration = 5000;
         crossroads.style.setProperty('--fault-duration', `${faultDuration}ms`);
-        let drawingReveal;
+        let posterReveal;
 
         function playForestSound(sound, previousSound) {
             previousSound.pause();
@@ -316,10 +392,12 @@
         }
 
         function showCrossroadsFault(revealed, animate = false) {
-            drawingReveal?.cancel();
+            posterReveal?.cancel();
             crossroads.classList.toggle('forest-fault', revealed);
             crossroads.classList.toggle('forest-blackout', revealed && !animate);
-            drawing.hidden = !revealed;
+            faces.hidden = true;
+            poster.hidden = !animate;
+            question.hidden = !revealed || animate;
             centerArrow.setAttribute('aria-expanded', String(revealed));
             centerArrow.setAttribute('aria-disabled', String(revealed));
 
@@ -328,16 +406,18 @@
                 return;
             }
 
-            drawingReveal = drawing.animate({ opacity: [0, 1] }, faultDuration);
-            drawingReveal.onfinish = () => {
+            posterReveal = poster.animate({ opacity: [0, 1] }, faultDuration);
+            posterReveal.onfinish = () => {
                 crossroads.classList.add('forest-blackout');
                 errorSound.pause();
+                faces.hidden = false;
+                question.hidden = false;
             };
             playForestSound(errorSound, arrowSound);
         }
 
         centerArrow.addEventListener('click', () => {
-            if (!drawing.hidden) return;
+            if (history.state?.crossroadsFault) return;
 
             history.pushState({ crossroadsFault: true }, '');
             showCrossroadsFault(true, true);
