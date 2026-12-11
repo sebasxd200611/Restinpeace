@@ -142,10 +142,36 @@ addEventListener('keydown',e=>{
     e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)interact();
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
-for(const b of document.querySelectorAll('[data-key]')){
-    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};
-    b.onlostpointercapture=()=>keys.delete(b.dataset.key);
+const joystick = el('joystick');
+const joystickThumb = el('joystick-thumb');
+const stick = {x:0,y:0};
+let stickPointer = null;
+function moveStick(event) {
+    const bounds = joystick.getBoundingClientRect();
+    const radius = (bounds.width - joystickThumb.offsetWidth) / 2;
+    const x = (event.clientX - bounds.left - bounds.width / 2) / radius;
+    const y = (event.clientY - bounds.top - bounds.height / 2) / radius;
+    const distance = Math.max(1, Math.hypot(x,y));
+    stick.x = x / distance;
+    stick.y = y / distance;
+    joystickThumb.style.transform = `translate(${stick.x * radius}px, ${stick.y * radius}px)`;
 }
+joystick.onpointerdown = event => {
+    if (phase !== 'seek' || stickPointer !== null) return;
+    event.preventDefault();
+    stickPointer = event.pointerId;
+    joystick.setPointerCapture(stickPointer);
+    moveStick(event);
+};
+joystick.onpointermove = event => {
+    if (event.pointerId === stickPointer) moveStick(event);
+};
+joystick.onlostpointercapture = event => {
+    if (event.pointerId !== stickPointer) return;
+    stickPointer = null;
+    stick.x = stick.y = 0;
+    joystickThumb.style.transform = '';
+};
 let drag=null;
 canvas.onpointerdown=e=>{if(phase==='seek'){canvas.setPointerCapture(e.pointerId);drag=e.clientX;}};
 canvas.onpointermove=e=>{if(drag!==null){player.a+=(e.clientX-drag)*.007;drag=e.clientX;}};
@@ -165,8 +191,8 @@ function update(dt){
     }
     if(phase!=='seek')return;
     player.a+=((+keys.has('arrowright'))-(+keys.has('arrowleft')))*2.05*dt;
-    const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));
-    const s=Number(keys.has('d'))-Number(keys.has('a'));
+    const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'))-stick.y;
+    const s=Number(keys.has('d'))-Number(keys.has('a'))+stick.x;
     let pace=2.15;
     if(round===3 && room(player.x,player.y)==='Kitchen'){
         const distance=Math.hypot(player.x-fridge.x,player.y-fridge.y);
