@@ -143,6 +143,10 @@ el('ready').onclick=event=>{
 el('hint').onclick=interact;
 const keys=new Set();
 addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.pointerLockElement===canvas){
+        document.exitPointerLock();
+        return;
+    }
     if(!['seek','count'].includes(phase)||e.altKey||e.ctrlKey||e.metaKey)return;
     const k=e.key.toLowerCase();if(!['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown','e'].includes(k))return;
     e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)interact();
