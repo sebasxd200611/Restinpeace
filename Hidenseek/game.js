@@ -121,6 +121,7 @@ function interact(){
     if(phase!=='seek'||!canReach(round===3?source:mara,1.45))return;
     if(round<3){begin(round+1);return;}
     phase='end';silence();clearNotice();document.querySelector('main').classList.remove('playing');el('hint').hidden=true;el('panel').hidden=false;
+    if(document.pointerLockElement===canvas)document.exitPointerLock();
     el('panel').classList.add('ending');el('title').textContent="Nobody's here";
     el('start').hidden=true;el('next-video').hidden=false;el('title').focus();
 }
@@ -131,8 +132,13 @@ el('start').onclick=()=>{
     phase='controls';el('panel').hidden=true;el('controls').hidden=false;
     clearNotice();el('ready').focus();
 };
-el('ready').onclick=()=>{
+function captureMouse(){
+    if(document.pointerLockElement===canvas)return;
+    canvas.requestPointerLock?.()?.catch(()=>{});
+}
+el('ready').onclick=event=>{
     el('controls').hidden=true;document.querySelector('main').classList.add('playing');begin(1);
+    if(event.pointerType==='mouse'||(!event.pointerType&&matchMedia('(pointer:fine)').matches))captureMouse();
 };
 el('hint').onclick=interact;
 const keys=new Set();
@@ -173,9 +179,18 @@ joystick.onlostpointercapture = event => {
     joystickThumb.style.transform = '';
 };
 let drag=null;
-canvas.onpointerdown=e=>{if(phase==='seek'){canvas.setPointerCapture(e.pointerId);drag=e.clientX;}};
+canvas.onpointerdown=e=>{
+    if(phase!=='seek'||document.pointerLockElement===canvas)return;
+    if(e.pointerType==='mouse')captureMouse();
+    canvas.setPointerCapture(e.pointerId);
+    drag=e.clientX;
+};
 canvas.onpointermove=e=>{if(drag!==null){player.a+=(e.clientX-drag)*.007;drag=e.clientX;}};
 canvas.onlostpointercapture=()=>{drag=null;};
+document.addEventListener('pointerlockchange',()=>{drag=null;});
+document.addEventListener('mousemove',event=>{
+    if(phase==='seek'&&document.pointerLockElement===canvas)player.a+=event.movementX*.007;
+});
 function move(dx,dy){
     const vacant=(x,y)=>[-.16,.16].every(i=>[-.16,.16].every(j=>!wall(x+i,y+j)));
     if(vacant(player.x+dx,player.y))player.x+=dx;
