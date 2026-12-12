@@ -240,7 +240,6 @@ function finishGame(){
     if(document.pointerLockElement===canvas)document.exitPointerLock();
     el('panel').classList.add('ending');el('title').textContent="You have lost";
     el('start').hidden=true;el('next-video').hidden=false;el('title').focus();
-    window.dispatchEvent(new Event('hidenseek:finished'));
 }
 function releaseLandscape(){
     if(el('rotate').hidden)return;

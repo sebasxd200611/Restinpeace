@@ -13,10 +13,10 @@
 <p>✧ &nbsp; In loving memory of Mara Velden &nbsp; ✧</p>
 </header>
 <nav aria-label="Main">
-<a href="#home"><span>♥</span> Home</a>
-<a href="#photos"><span>✿</span> Photo album</a>
-<a href="#guestbook"><span>✉</span> Guestbook</a>
-<a href="#links"><span>★</span> Links</a>
+<a href="#home">Home</a>
+<a href="#photos">Photo album</a>
+<a href="#guestbook">Guestbook</a>
+<a href="#links">Links</a>
 </nav>
 <div class="columns">
 <aside>
@@ -25,13 +25,20 @@
 <p class="caption">Forever 17</p>
 <div class="divider">✧ &nbsp; ♥ &nbsp; ✧</div>
 <button id="candle" aria-pressed="false">
-<svg viewBox="0 0 34 42" width="51" height="63" shape-rendering="crispEdges" aria-hidden="true">
-<ellipse cx="17" cy="38" rx="15" ry="3" fill="#706398"/>
-<path fill="#d3b6ec" d="M2 36h30v2H2zM9 16h16v20H9z"/>
-<path fill="#fff0da" d="M10 17h11v18H10z"/>
-<path fill="#fffdf2" d="M9 16h16v4h-2v6h-2v-7h-7v3h-2v-3H9z"/>
-<path stroke="#9d7386" d="M17 12v5"/>
-<g class="flame"><path fill="#ff924e" d="M18 0v4h2v3h2v6h-2v2h-6v-2h-2V8h2V6h2V3z"/><path fill="#ffef99" d="M17 5v3h2v2h1v3h-2v2h-3v-2h-1v-3h2V7z"/></g>
+<svg viewBox="0 0 60 85" width="60" height="85" aria-hidden="true">
+<defs>
+<linearGradient id="wax">
+<stop stop-color="#897985"/><stop offset=".3" stop-color="#fff9e8"/><stop offset="1" stop-color="#ae9686"/>
+</linearGradient>
+</defs>
+<ellipse cx="30" cy="76" rx="26" ry="5" fill="url(#wax)"/>
+<path fill="url(#wax)" d="M17 33h26v40q-13 6-26 0z"/>
+<path fill="#fff2d9" d="M17 33q13-6 26 0c-6 1-2 16-6 15s2-14-6-12q-9 2-14-3"/>
+<path stroke="#372725" stroke-width="2" d="M30 34q0-6-2-9"/>
+<g class="flame">
+<path fill="#ffab39" d="M32 3C31 13 15 25 30 30Q40 27 32 3"/>
+<path fill="#fff9d8" d="M30 14Q21 28 30 30Q36 27 30 14"/>
+</g>
 </svg>
 <span>Light a candle</span></button>
 </aside>
@@ -48,7 +55,7 @@
 <h2>One of her old games</h2>
 <p>Someone signed the guestbook with a link to a game Mara used to play. I remember seeing those little trees on the computers at the library.</p>
 <p>Does anyone else remember how to get past the fork?</p>
-<a class="game" href="funnyforesthunt/"><img src="restinpeace2024.png" alt="">Funny Forest Hunt</a>
+<a class="game" href="funnyforesthunt/">Funny Forest Hunt</a>
 </article>
 </section>
 <section id="photos" hidden>
@@ -67,7 +74,7 @@
 <section id="links" hidden>
 <h2>Links</h2>
 <p>I’m keeping a copy here in case the original goes away.</p>
-<a class="game" href="funnyforesthunt/"><img src="restinpeace2024.png" alt="">Funny Forest Hunt</a>
+<a class="game" href="funnyforesthunt/">Funny Forest Hunt</a>
 <p>Left in the <a href="#guestbook">guestbook</a> by someone who didn’t leave a name.</p>
 </section>
 </main>
@@ -104,6 +111,5 @@ candle.onclick=()=>{
     try{localStorage.setItem('mara-candle',on?'lit':'off')}catch{}
 };
 </script>
-<script src="progress.js"></script>
 </body>
 </html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rest in Peace · Mara Velden</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../memorial.css">
+</head>
+<body>
+<div class="site">
+<header>
+<h1>Rest in Peace</h1>
+<p>✧ &nbsp; In loving memory of Mara Velden &nbsp; ✧</p>
+</header>
+<nav aria-label="Main">
+<a href="#home">Home</a>
+<a href="#photos">Photo album</a>
+<a href="#guestbook">Guestbook</a>
+<a href="#links">Links</a>
+</nav>
+<div class="columns">
+<aside>
+<h2>Mara Velden</h2>
+<a class="portrait" href="#photos" aria-label="View Mara's photo album"><img src="../cartel-mara-velden-recortado.png" alt="Mara smiling"></a>
+<p class="caption">Forever 17</p>
+<div class="divider">✧ &nbsp; ♥ &nbsp; ✧</div>
+<button id="candle" aria-pressed="false">
+<svg viewBox="0 0 60 85" width="60" height="85" aria-hidden="true">
+<defs>
+<linearGradient id="wax">
+<stop stop-color="#897985"/><stop offset=".3" stop-color="#fff9e8"/><stop offset="1" stop-color="#ae9686"/>
+</linearGradient>
+</defs>
+<ellipse cx="30" cy="76" rx="26" ry="5" fill="url(#wax)"/>
+<path fill="url(#wax)" d="M17 33h26v40q-13 6-26 0z"/>
+<path fill="#fff2d9" d="M17 33q13-6 26 0c-6 1-2 16-6 15s2-14-6-12q-9 2-14-3"/>
+<path stroke="#372725" stroke-width="2" d="M30 34q0-6-2-9"/>
+<g class="flame">
+<path fill="#ffab39" d="M32 3C31 13 15 25 30 30Q40 27 32 3"/>
+<path fill="#fff9d8" d="M30 14Q21 28 30 30Q36 27 30 14"/>
+</g>
+</svg>
+<span>Light a candle</span></button>
+</aside>
+<main>
+<section id="home">
+<article>
+<h2>A page for Mara</h2>
+<p>I never met Mara. I was one of the people who put up flyers when she went missing. Mine was the one at the bus stop across from the woods.</p>
+<p>Somebody took it down on Monday. There are two little squares of tape on the glass now.</p>
+<p>I wanted to put her picture somewhere it could stay.</p>
+<p class="signature">— June</p>
+</article>
+<article>
+<h2>One of her old games</h2>
+<p>Someone signed the guestbook with a link to a game Mara used to play. I remember seeing those little trees on the computers at the library.</p>
+<p>I got past the fork last night. I had to turn the sound off.</p>
+<a class="game" href="../funnyforesthunt/">Funny Forest Hunt</a>
+</article>
+</section>
+<section id="photos" hidden>
+<h2>Photo album</h2>
+<p>These are the only two pictures I have.</p>
+<figure><img src="../archive-frame-07.jpg" alt="The tree line seen from across the road"><figcaption>The view from the bus stop. I took this on my last day of searching.</figcaption></figure>
+<figure><img src="../cartel-mara-velden-recortado.png" alt="Mara's missing person flyer"><figcaption>The copy I kept. I found it folded in my coat pocket this morning.</figcaption></figure>
+</section>
+<section id="guestbook" hidden>
+<h2>Guestbook</h2>
+<p class="note">Signing is closed. I’ve kept the messages that were here before.</p>
+<article><h3>lizzie_84</h3><p>we rode the same bus. she used to draw eyelashes on all the smiley faces in the fog on the windows.</p></article>
+<article><h3>Anonymous</h3><p>she always picked the middle one</p><a href="../funnyforesthunt/">funnyforesthunt</a></article>
+<article><h3>June</h3><p>To whoever left that link, could you please tell me where you found it?</p></article>
+<article><h3>June</h3><p>i used to sit next to you on the bus</p></article>
+</section>
+<section id="links" hidden>
+<h2>Links</h2>
+<p>I’m keeping a copy here in case the original goes away.</p>
+<a class="game" href="../funnyforesthunt/">Funny Forest Hunt</a>
+<p>Left in the <a href="#guestbook">guestbook</a> by someone who didn’t leave a name.</p>
+</section>
+</main>
+</div>
+<footer>✧ &nbsp; Made with love by June and Mara's family &nbsp; · &nbsp; Best viewed at 1024 × 768 &nbsp; ✧</footer>
+</div>
+<script>
+function showPage(){
+    const id=location.hash.slice(1)||'home';
+    if(['entrada','cruce','izquierda','derecha'].includes(id)){
+        location.replace('../funnyforesthunt/#'+id);
+        return;
+    }
+    const pages=Array.from(document.querySelectorAll('main section'));
+    const current=pages.find(page=>page.id===id)||pages[0];
+    for(const page of pages)page.hidden=page!==current;
+    for(const link of document.querySelectorAll('nav a')){
+        if(link.hash==='#'+current.id)link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPage);
+showPage();
+const candle=document.getElementById('candle');
+function light(on){
+    candle.setAttribute('aria-pressed',String(on));
+    candle.querySelector('span').textContent=on?'Candle lit for Mara':'Light a candle';
+}
+try{light(localStorage.getItem('mara-candle')==='lit')}catch{}
+candle.onclick=()=>{
+    const on=candle.getAttribute('aria-pressed')!=='true';
+    light(on);
+    try{localStorage.setItem('mara-candle',on?'lit':'off')}catch{}
+};
+</script>
+</body>
+</html>

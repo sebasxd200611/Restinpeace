@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="413" height="349" viewBox="0 0 413 349">
+  <defs>
+    <filter id="dust"><feTurbulence baseFrequency=".48" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .84  0 0 0 0 .78  0 0 0 0 1  0 0 5 0 -3.6"/>
+    </filter>
+    <path id="spark" d="M0-7Q.4-.4 5 0Q.4.4 0 7Q-.4.4-5 0Q-.4-.4 0-7" fill="#e6d7ff"/>
+  </defs>
+  <rect width="100%" height="100%" opacity=".46" filter="url(#dust)"/>
+  <use href="#spark" x="86" y="72" opacity=".65"/>
+  <use href="#spark" transform="translate(291 211) scale(.6)" opacity=".54"/>
+  <use href="#spark" transform="translate(169 311) scale(.42)" opacity=".8"/>
+  <use href="#spark" transform="translate(392 51) scale(.36)" opacity=".8"/>
+</svg>
