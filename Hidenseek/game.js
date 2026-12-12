@@ -251,7 +251,7 @@ async function enterGameScreen(){
     try{
         if(!document.fullscreenElement)await game.requestFullscreen?.();
     }catch{} // The game can also run inline.
-    if(!matchMedia('(pointer: coarse)').matches || !screen.orientation?.lock)return;
+    if(!screen.orientation?.lock)return;
     try{
         await screen.orientation.lock('landscape');
     }catch{return;}
@@ -264,7 +264,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 window.addEventListener('pagehide',releaseLandscape);
 el('start').onclick=()=>{
-    enterGameScreen();
+    if(matchMedia('(pointer: coarse)').matches)enterGameScreen();
     unlock().catch(()=>{});
     phase='controls';el('panel').hidden=true;el('controls').hidden=false;
     clearNotice();el('ready').focus();
