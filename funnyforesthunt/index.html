@@ -140,15 +140,18 @@
             pointer-events: none;
         }
 
-        .forest-poster img {
+        .forest-poster img,
+        .forest-poster canvas {
             display: block;
             width: auto;
             height: min(64vw, 28dvh, 17rem);
+            image-rendering: pixelated;
+            filter: blur(.65px) contrast(.83);
         }
 
         #cruce {
             --faces-duration: 5s;
-            --poster-duration: 2s;
+            --poster-duration: 0.5s;
         }
 
         .forest-faces:not([hidden]) {
@@ -206,8 +209,8 @@
         }
 
         .forest-faces > :is(img, svg) {
-            --odd-second: visible;
-            --even-second: hidden;
+            --blue-turn: visible;
+            --purple-turn: hidden;
             grid-area: 1 / 1;
             width: min(64vw, 28dvh, 17rem);
             aspect-ratio: 1;
@@ -217,8 +220,8 @@
         }
 
         .forest-faces > img {
-            --odd-second: hidden;
-            --even-second: visible;
+            --blue-turn: hidden;
+            --purple-turn: visible;
         }
 
         .forest-fault .arrow-left,
@@ -358,8 +361,8 @@
         }
 
         @keyframes forest-faces-alternate {
-            0%, 40%, 80% { visibility: var(--odd-second); }
-            20%, 60% { visibility: var(--even-second); }
+            0%, 15%, 30%, 45%, 60%, 75%, 90% { visibility: var(--blue-turn); }
+            7.5%, 22.5%, 37.5%, 52.5%, 67.5%, 82.5% { visibility: var(--purple-turn); }
             100% { visibility: hidden; }
         }
 
@@ -475,6 +478,23 @@
             sound.play().catch(() => {});
         }
 
+        // Render only the forest copy at low resolution. Keep the memorial photo intact.
+        const flyer = poster.querySelector('img');
+        function renderFlyer() {
+            const copy = document.createElement('canvas');
+            copy.width = 48;
+            copy.height = 65;
+            copy.lang = flyer.lang;
+            copy.setAttribute('role', 'img');
+            copy.setAttribute('aria-label', flyer.alt);
+            const context = copy.getContext('2d');
+            context.imageSmoothingQuality = 'high';
+            context.drawImage(flyer, 0, 0, copy.width, copy.height);
+            flyer.replaceWith(copy);
+        }
+        if (flyer.complete && flyer.naturalWidth) renderFlyer();
+        else flyer.addEventListener('load', renderFlyer, {once: true});
+
         function showForestVideo() {
             question.hidden = true;
             player.style.visibility = '';
@@ -550,7 +570,7 @@
         }
 
         question.addEventListener('animationend', () => {
-            questionTimer = setTimeout(showForestVideo, 2000);
+            questionTimer = setTimeout(showForestVideo, 500);
         });
 
         centerArrow.addEventListener('click', () => {
