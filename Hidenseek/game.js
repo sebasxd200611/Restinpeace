@@ -235,14 +235,36 @@ function interact(){
 }
 const rushDuration=.32;
 function finishGame(){
+    releaseLandscape();
     phase='end';silence();clearNotice();document.querySelector('main').classList.remove('playing');el('hint').hidden=true;el('panel').hidden=false;
     if(document.pointerLockElement===canvas)document.exitPointerLock();
     el('panel').classList.add('ending');el('title').textContent="You have lost";
     el('start').hidden=true;el('next-video').hidden=false;el('title').focus();
 }
-el('start').onclick=()=>{
+function releaseLandscape(){
+    if(el('rotate').hidden)return;
+    el('rotate').hidden=true;
+    screen.orientation.unlock();
+}
+async function enterGameScreen(){
     const game=document.querySelector('main');
-    if(!document.fullscreenElement) game.requestFullscreen?.().catch(()=>{});
+    try{
+        if(!document.fullscreenElement)await game.requestFullscreen?.();
+    }catch{} // The game can also run inline.
+    if(!matchMedia('(pointer: coarse)').matches || !screen.orientation?.lock)return;
+    try{
+        await screen.orientation.lock('landscape');
+    }catch{return;}
+    el('rotate').hidden=false;
+    if(phase==='end'||document.hidden)releaseLandscape();
+}
+el('rotate').onclick=releaseLandscape;
+document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement)releaseLandscape();
+});
+window.addEventListener('pagehide',releaseLandscape);
+el('start').onclick=()=>{
+    enterGameScreen();
     unlock().catch(()=>{});
     phase='controls';el('panel').hidden=true;el('controls').hidden=false;
     clearNotice();el('ready').focus();
