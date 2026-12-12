@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+body{margin:0;background:#090922 url(night.png);color:#e2def7;font:14px/1.55 Verdana,Arial,sans-serif}
+.site{width:min(876px,96%);margin:3.5vh auto;padding:5px;background:#171632;border:1px solid #b6aad8;box-shadow:0 0 0 2px #252142,0 0 0 3px #67588c}
+header{width:100%;position:relative;isolation:isolate;aspect-ratio:4.32;display:grid;align-content:center;text-align:center;padding-right:26%;text-shadow:2px 2px #251337,0 0 8px #27103e}
+header:before{content:'';position:absolute;inset:0;z-index:-1;background:url(memorial-lake.png) center/cover;image-rendering:pixelated}
+h1{margin:0;font:bold italic clamp(32px,7vw,72px)/1 Georgia,serif;letter-spacing:-.045em;color:#fff9eb}
+header p{margin:8px 0 0;font:italic clamp(12px,2.1vw,21px) Georgia,serif;color:#fff4fe}
+a,button{color:#f5bbdd;text-underline-offset:3px}
+a:hover,button:hover{color:#fff9bf}
+nav{display:flex;background:linear-gradient(#504376,#2c2851);border-block:1px solid #b5a0d8}
+nav a{flex:1;text-align:center;color:#e6dcff;font:bold 14px/36px Verdana,sans-serif;text-decoration:none;border-right:1px solid #78689a;text-shadow:1px 1px #100925}
+nav a:last-child{border:0}
+nav span{color:#efbadd;margin-right:5px;font-size:16px}
+nav [aria-current],nav a:hover{background:#211e42;color:#fff2ce}
+.columns{display:grid;grid-template-columns:215px 1fr;gap:9px;margin:9px 0}
+aside,main{border:1px solid #786797;background:#201e40}
+aside{text-align:center;background:linear-gradient(#292548,#191835)}
+h2{font:italic bold 24px Georgia,serif;color:#f8c9e5;margin:0 0 12px}
+aside h2{font-size:22px;padding:12px 0 0}
+.portrait{position:relative;display:block;width:74%;aspect-ratio: .92;overflow:hidden;margin:auto;outline:1px solid #d0b5df;border:4px solid #17152e;box-shadow:0 0 0 4px #5c507d}
+.portrait img{position:absolute;width:215%;left:-30%;top:-76%}
+.caption{font:italic 18px Georgia,serif;margin:14px 0;color:#e3d5ff}
+.divider{color:#b29bd7}
+#candle{background:none;border:0;cursor:pointer;text-decoration:underline;font:12px Verdana,sans-serif;padding:12px 2px 17px}
+#candle svg{display:block;margin:0 auto 8px}
+#candle[aria-pressed=false] .flame{display:none}
+.flame{filter:drop-shadow(0 0 4px #ffbf45)}
+main{padding:19px 24px 22px;min-width:0}
+main h2:before{content:'✦';font:18px Georgia;color:#ffe0a2;margin-right:10px}
+p{margin:10px 0}
+article+article,.note+article{border-top:1px dashed #82759e;margin-top:19px;padding-top:17px}
+.signature{font:italic 18px Georgia,serif;color:#c9b4e5;margin:6px 0}
+.game{font:bold 15px Verdana,sans-serif;display:inline-flex;align-items:center;gap:9px}
+.game img{width:59px;height:38px;object-fit:cover;image-rendering:pixelated}
+figure{margin:18px auto;text-align:center}
+figure img{width:min(92%,365px)}
+figcaption,.note{font-size:12px;color:#c9bddf}
+h3{font:bold 14px Verdana,sans-serif;color:#dec0ed;margin:0}
+footer{text-align:center;background:#2b264a;border:1px solid #6f608c;color:#c9bbdd;font:11px/1.6 Verdana,sans-serif;padding:6px}
+@media(max-width:650px){
+.site{margin:10px auto}
+header{aspect-ratio:3.6;padding-right:21%}
+header:before{background-position:50% center}
+nav a{font: bold 11px/32px Arial,sans-serif}
+nav span{display:none}
+.columns{grid-template-columns:1fr}
+aside{display:grid;grid-template-columns:23% 1fr 28%;align-items:center;padding:10px 5px}
+.portrait{grid-column:1;grid-row:1/3}
+aside h2{grid-column:2;align-self:end;margin:0;padding:0;font-size:19px}
+.caption{grid-column:2;align-self:start;font-size:15px;margin:4px 0}
+.divider{display:none}
+#candle{grid-column:3;grid-row:1/3;padding:0;font-size:10px}
+#candle svg{width:30px;height:38px;margin-bottom:2px}
+main{padding:16px}
+main h2{font-size:21px}
+footer{font-size:9px}
+}
