@@ -181,23 +181,6 @@
             object-fit: cover;
         }
 
-        .forest-video-reveal {
-            position: relative;
-            grid-area: 1 / 1;
-            width: min(48vmin, 18rem);
-            aspect-ratio: 1;
-            pointer-events: none;
-        }
-
-        .forest-video-reveal img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0;
-            mask-image: radial-gradient(ellipse closest-side, black 45%, transparent 100%);
-        }
-
         .forest-video button {
             position: relative;
             grid-area: 1 / 1;
@@ -412,10 +395,7 @@
             </div>
             <div id="forest-question" class="forest-question" role="img" aria-label="Signo de interrogación" hidden>?</div>
             <div id="forest-video" class="forest-video" hidden>
-                <video src="forest-night-clip.mp4" aria-label="Caminata nocturna por el bosque" playsinline preload="auto"></video>
-                <div class="forest-video-reveal">
-                    <img src="mara-sin-rostro.webp" alt="">
-                </div>
+                <video src="forest-night-clip.mp4?v=mara-final" aria-label="Caminata nocturna por el bosque" playsinline preload="auto"></video>
                 <button type="button" hidden>Reproducir video</button>
             </div>
             <a class="forest-arrow arrow-left" href="#izquierda" aria-label="Tomar el sendero izquierdo"></a>
@@ -447,24 +427,11 @@
         const question = document.getElementById('forest-question');
         const video = document.getElementById('forest-video');
         const player = video.querySelector('video');
-        const videoPortrait = video.querySelector('img');
         const videoPlayButton = video.querySelector('button');
         const faultDuration = 5000;
         crossroads.style.setProperty('--fault-duration', `${faultDuration}ms`);
         let posterReveal;
         let questionTimer;
-        let portraitFrame;
-
-        function syncVideoPortrait() {
-            cancelAnimationFrame(portraitFrame);
-            const remaining = player.duration - player.currentTime;
-            videoPortrait.style.opacity = Number.isFinite(remaining)
-                ? Math.max(0, Math.min(1, 1 - remaining))
-                : 0;
-            if (!video.hidden && !player.paused && !player.ended) {
-                portraitFrame = requestAnimationFrame(syncVideoPortrait);
-            }
-        }
 
         function playForestSound(sound, previousSound) {
             previousSound.pause();
@@ -475,8 +442,8 @@
 
         function showForestVideo() {
             question.hidden = true;
+            player.style.visibility = '';
             video.hidden = false;
-            syncVideoPortrait();
             player.muted = false;
             player.play().catch(() => {
                 if (video.hidden) return;
@@ -495,16 +462,14 @@
         });
 
         player.addEventListener('playing', () => {
-            syncVideoPortrait();
             if (!video.hidden && !player.paused) posterSong.play().catch(() => {});
         });
-        player.addEventListener('pause', syncVideoPortrait);
-        player.addEventListener('seeked', syncVideoPortrait);
 
         player.addEventListener('ended', () => {
             posterSong.pause();
             if (video.hidden) return;
-            syncVideoPortrait();
+            video.style.backgroundColor = '#000';
+            player.style.visibility = 'hidden';
             window.location.replace('https://youtu.be/f0b--OO43cQ');
         });
 
@@ -517,7 +482,6 @@
             videoPlayButton.hidden = true;
             player.pause();
             player.currentTime = 0;
-            syncVideoPortrait();
             crossroads.classList.toggle('forest-fault', revealed);
             crossroads.classList.toggle('forest-blackout', revealed && !animate);
             faces.hidden = true;
