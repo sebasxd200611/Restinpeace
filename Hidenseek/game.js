@@ -120,6 +120,7 @@ art.tree = picture(56,96,(b,g)=>{
 const player={x:7.5,y:5.6,a:0};
 let phase='menu',round=0,clock=0,nextLaugh=0,mara=null,source=null;
 let audio,buffer,rushBuffer; const voices=new Set();
+let humBuffer,houseHum;
 async function loadSound(path){
     const response=await fetch(path);
     if(!response.ok)throw new Error(path);
@@ -129,8 +130,17 @@ async function unlock(){
     audio??=new AudioContext(); await audio.resume();
     await Promise.allSettled([
         loadSound('mara-laugh.mp3').then(b=>buffer=b),
-        loadSound('mara-rush.wav?v=glitch').then(b=>rushBuffer=b)
+        loadSound('mara-rush.wav?v=glitch').then(b=>rushBuffer=b),
+        loadSound('house-hum.wav').then(b=>{humBuffer=b;startHouseHum();})
     ]);
+}
+function startHouseHum(){
+    if(!humBuffer||houseHum||round<1||round>3)return;
+    houseHum=audio.createBufferSource();
+    houseHum.buffer=humBuffer;
+    houseHum.loop=true;
+    houseHum.connect(audio.destination);
+    houseHum.start();
 }
 function playRush(){
     if(!rushBuffer)return;
@@ -171,6 +181,7 @@ function showNotice(location,objective){
 function begin(n){
     clearNotice();
     silence();round=n;phase='count';clock=0;nextLaugh=0;
+    startHouseHum();
     Object.assign(player,{x:7.5,y:5.65,a:0});
     mara=n===1?{x:1.55,y:3.4}:n===2?{x:13.5,y:8.6}:null;
     source=n===3?fridge:mara;
@@ -189,6 +200,9 @@ function interact(){
     if(round===3){
         silence();
         round=4;
+        houseHum?.stop();
+        houseHum?.disconnect();
+        houseHum=null;
         clock=0;
         nextLaugh=2.2;
         Object.assign(player,{x:1.5,y:5.5,a:0});
