@@ -58,3 +58,23 @@ footer { border-top: 1px solid #574765; padding-top: 12px }
   #candle svg { width: 36px; height: 51px }
   main h2 { font-size: 21px }
 }
+
+.tree-parade {
+  margin-top: 30px;
+  overflow: hidden;
+}
+.tree-parade img {
+  display: block;
+  position: relative;
+  width: min(22%, 80px);
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  animation: passing-trees 5s linear infinite alternate;
+}
+@keyframes passing-trees {
+  from { left: 100%; transform: translateX(-100%) }
+  to { left: 0; transform: translateX(0) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-parade img { animation-duration: 9s }
+}

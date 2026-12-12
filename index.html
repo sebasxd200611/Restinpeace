@@ -4,7 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rest in Peace · Mara Velden</title>
-<link rel="stylesheet" href="memorial.css">
+<link rel="stylesheet" href="memorial.css?v=trees2">
+<style>
+.site { width: auto; margin: 8px 12px 36px }
+header, nav, aside, footer, figure { text-align: left }
+h1 { font-size: clamp(38px, 7vw, 60px) }
+header p { margin: 4px 0 12px; font-size: clamp(14px, 3vw, 19px) }
+nav { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 0 18px; border: 0; padding: 0; font-weight: normal }
+nav a { padding: 3px 0 }
+nav a + a::before, .divider { display: none }
+.columns, aside { display: block; margin: 16px 0 }
+aside h2 { margin: 0 0 8px }
+.portrait { width: 124px; max-width: 100%; margin: 0; border-radius: 0 }
+.caption { margin: 6px 0 }
+#candle { padding-left: 0; text-align: left }
+#candle svg { display: inline-block; width: 30px; height: 42px; vertical-align: middle; margin: 0 5px 0 0 }
+article + article, .note + article, footer { border: 0; padding: 0; margin: 22px 0 }
+p, figcaption { max-width: 85ch }
+figure { margin: 18px 0 }
+figure img { display: block; margin: 0 0 6px; max-width: 100% }
+</style>
 </head>
 <body>
 <div class="site">
@@ -51,18 +70,12 @@
 <p>I wanted to put her picture somewhere it could stay.</p>
 <p class="signature">— June</p>
 </article>
-<article>
-<h2>One of her old games</h2>
-<p>Someone signed the guestbook with a link to a game Mara used to play. I remember seeing those little trees on the computers at the library.</p>
-<p>Does anyone else remember how to get past the fork?</p>
-<a class="game" href="funnyforesthunt/">Funny Forest Hunt</a>
-</article>
 </section>
 <section id="photos" hidden>
 <h2>Photo album</h2>
 <p>These are the only two pictures I have.</p>
-<figure><img src="archive-frame-07.jpg" alt="The tree line seen from across the road"><figcaption>The view from the bus stop. I took this on my last day of searching.</figcaption></figure>
-<figure><img src="cartel-mara-velden-recortado.png" alt="Mara's missing person flyer"><figcaption>The copy I kept. I wish I had the whole photo.</figcaption></figure>
+<figure><img src="album-road.jpg" alt="The tree line seen from across the road"><figcaption>The view from the bus stop. I took this on my last day of searching.</figcaption></figure>
+<figure><img src="album-flyer.webp" alt="Mara's missing person flyer"><figcaption>The copy I kept. I wish I had the whole photo.</figcaption></figure>
 </section>
 <section id="guestbook" hidden>
 <h2>Guestbook</h2>
@@ -70,16 +83,18 @@
 <article><h3>lizzie_84</h3><p>we rode the same bus. she used to draw eyelashes on all the smiley faces in the fog on the windows.</p></article>
 <article><h3>Anonymous</h3><p>she always picked the middle one</p><a href="funnyforesthunt/">funnyforesthunt</a></article>
 <article><h3>June</h3><p>To whoever left that link, could you please tell me where you found it?</p></article>
+<article><h3>June</h3><p>@anonymous hello???????</p></article>
 </section>
 <section id="links" hidden>
-<h2>Links</h2>
-<p>I’m keeping a copy here in case the original goes away.</p>
-<a class="game" href="funnyforesthunt/">Funny Forest Hunt</a>
-<p>Left in the <a href="#guestbook">guestbook</a> by someone who didn’t leave a name.</p>
+<p>Contact me at <a href="mailto:june20@yahoo.com">june20@yahoo.com</a> if you'd like to contribute.</p>
+<div class="tree-parade" aria-hidden="true"><img src="restinpeace2024.png" alt=""></div>
 </section>
 </main>
 </div>
-<footer>✧ &nbsp; Made with love by June and Mara's family &nbsp; · &nbsp; Best viewed at 1024 × 768 &nbsp; ✧</footer>
+<footer>
+<audio id="music" src="bus-stop.mp3" loop preload="auto"></audio>
+<button id="music-toggle" type="button" style="background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;padding:6px 6px 6px 0">Play music</button>
+</footer>
 </div>
 <script>
 function showPage(){
@@ -99,6 +114,30 @@ function showPage(){
 }
 window.addEventListener('hashchange',showPage);
 showPage();
+const music=document.getElementById('music');
+const toggle=document.getElementById('music-toggle');
+music.volume=0.32;
+function stopWaiting(){
+    document.removeEventListener('click',startMusic);
+    document.removeEventListener('keydown',startMusic);
+}
+function startMusic(event){
+    if(event && (toggle.contains(event.target) || event.ctrlKey || event.altKey || event.metaKey)) return;
+    music.play().catch(()=>{}); // Browsers can require a user gesture.
+}
+music.addEventListener('play',()=>{
+    stopWaiting();
+    toggle.textContent='Pause music';
+});
+music.addEventListener('pause',()=>toggle.textContent='Play music');
+toggle.onclick=()=>{
+    if(music.paused) startMusic();
+    else music.pause();
+};
+document.addEventListener('click',startMusic);
+document.addEventListener('keydown',startMusic);
+startMusic();
+
 const candle=document.getElementById('candle');
 function light(on){
     candle.setAttribute('aria-pressed',String(on));
