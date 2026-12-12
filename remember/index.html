@@ -83,24 +83,8 @@
 </div>
 <footer>✧ &nbsp; Made with love by June and Mara's family &nbsp; · &nbsp; Best viewed at 1024 × 768 &nbsp; ✧</footer>
 </div>
+<script src="../memorial-navigation.js"></script>
 <script>
-function showPage(){
-    const id=location.hash.slice(1)||'home';
-    if(['entrada','cruce','izquierda','derecha'].includes(id)){
-        location.replace('../funnyforesthunt/#'+id);
-        return;
-    }
-    const pages=Array.from(document.querySelectorAll('main section'));
-    const current=pages.find(page=>page.id===id)||pages[0];
-    for(const page of pages)page.hidden=page!==current;
-    for(const link of document.querySelectorAll('nav a')){
-        if(link.hash==='#'+current.id)link.setAttribute('aria-current','page');
-        else link.removeAttribute('aria-current');
-    }
-    window.scrollTo(0,0);
-}
-window.addEventListener('hashchange',showPage);
-showPage();
 const candle=document.getElementById('candle');
 function light(on){
     candle.setAttribute('aria-pressed',String(on));

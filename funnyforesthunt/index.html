@@ -576,7 +576,7 @@
         centerArrow.addEventListener('click', () => {
             if (history.state?.crossroadsFault) return;
 
-            history.pushState({ crossroadsFault: true }, '');
+            history.pushState({ scene: crossroads.id, crossroadsFault: true }, '');
             showCrossroadsFault(true, true);
             crossroads.focus({ preventScroll: true });
         });
@@ -590,21 +590,27 @@
             link.addEventListener('click', event => {
                 if (!isPlainClick(event)) return;
 
+                event.preventDefault();
                 playForestSound(arrowSound, errorSound);
-
-                if (link.closest('#cruce')) {
-                    event.preventDefault();
-                    history.pushState({ fromCrossroads: true }, '', link.hash);
-                    showScene(true);
-                } else if (link.classList.contains('arrow-back') && history.state?.fromCrossroads) {
-                    event.preventDefault();
+                if (link.classList.contains('arrow-back') && history.state?.fromCrossroads) {
                     history.back();
+                    return;
                 }
+                history.pushState({
+                    scene: link.hash.slice(1),
+                    fromCrossroads: Boolean(link.closest('#cruce'))
+                }, '');
+                showScene(true);
             });
         }
 
         function showScene(moveFocus) {
-            const activeScene = scenes.find(scene => '#' + scene.id === location.hash) ?? scenes[0];
+            const hash = location.hash.slice(1);
+            const id = hash || history.state?.scene;
+            const activeScene = scenes.find(scene => scene.id === id) ?? scenes[0];
+            if (hash || history.state?.scene !== activeScene.id) {
+                history.replaceState({ scene: activeScene.id }, '', location.pathname + location.search);
+            }
             showCrossroadsFault(activeScene === crossroads && history.state?.crossroadsFault === true);
             for (const scene of scenes) {
                 scene.hidden = scene !== activeScene;
@@ -612,7 +618,9 @@
             if (moveFocus) activeScene.focus({ preventScroll: true });
         }
 
-        window.addEventListener('hashchange', () => showScene(true));
+        window.addEventListener('hashchange', () => {
+            if (location.hash) showScene(true);
+        });
         window.addEventListener('popstate', () => showScene(true));
         showScene(false);
     </script>

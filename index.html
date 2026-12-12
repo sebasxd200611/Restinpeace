@@ -26,6 +26,7 @@ figure img { display: block; margin: 0 0 6px; max-width: 100% }
 </style>
 </head>
 <body>
+<audio id="music" src="bus-stop.mp3" autoplay loop preload="auto"></audio>
 <div class="site">
 <header>
 <h1>Rest in Peace</h1>
@@ -92,51 +93,40 @@ figure img { display: block; margin: 0 0 6px; max-width: 100% }
 </main>
 </div>
 <footer>
-<audio id="music" src="bus-stop.mp3" loop preload="auto"></audio>
 <button id="music-toggle" type="button" style="background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;padding:6px 6px 6px 0">Play music</button>
 </footer>
 </div>
+<script src="memorial-navigation.js"></script>
 <script>
-function showPage(){
-    const id=location.hash.slice(1)||'home';
-    if(['entrada','cruce','izquierda','derecha'].includes(id)){
-        location.replace('funnyforesthunt/#'+id);
-        return;
-    }
-    const pages=Array.from(document.querySelectorAll('main section'));
-    const current=pages.find(page=>page.id===id)||pages[0];
-    for(const page of pages)page.hidden=page!==current;
-    for(const link of document.querySelectorAll('nav a')){
-        if(link.hash==='#'+current.id)link.setAttribute('aria-current','page');
-        else link.removeAttribute('aria-current');
-    }
-    window.scrollTo(0,0);
-}
-window.addEventListener('hashchange',showPage);
-showPage();
 const music=document.getElementById('music');
 const toggle=document.getElementById('music-toggle');
 music.volume=0.32;
-function stopWaiting(){
-    document.removeEventListener('click',startMusic);
-    document.removeEventListener('keydown',startMusic);
+function startMusic(){
+    music.play().catch(updateMusic);
 }
-function startMusic(event){
-    if(event && (toggle.contains(event.target) || event.ctrlKey || event.altKey || event.metaKey)) return;
-    music.play().catch(()=>{}); // Browsers can require a user gesture.
+function updateMusic(){
+    toggle.textContent=music.paused?'Play music':'Pause music';
 }
-music.addEventListener('play',()=>{
-    stopWaiting();
-    toggle.textContent='Pause music';
-});
-music.addEventListener('pause',()=>toggle.textContent='Play music');
+music.addEventListener('play',updateMusic);
+music.addEventListener('pause',updateMusic);
+const sections=document.querySelectorAll('a[href="#photos"], a[href="#guestbook"], a[href="#links"]');
+function tryOnNavigation(){
+    if(music.paused) startMusic();
+}
+for(const link of sections) link.addEventListener('click',tryOnNavigation);
+function stopAutoStart(){
+    for(const link of sections) link.removeEventListener('click',tryOnNavigation);
+}
+music.addEventListener('playing',stopAutoStart,{once:true});
 toggle.onclick=()=>{
     if(music.paused) startMusic();
-    else music.pause();
+    else {
+        stopAutoStart();
+        music.pause();
+    }
 };
-document.addEventListener('click',startMusic);
-document.addEventListener('keydown',startMusic);
-startMusic();
+updateMusic();
+if(!['#entrada','#cruce','#izquierda','#derecha'].includes(location.hash)) startMusic();
 
 const candle=document.getElementById('candle');
 function light(on){
