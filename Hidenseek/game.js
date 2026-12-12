@@ -21,8 +21,8 @@ const map = [
     '#....#...#....#',
     '###############'
 ];
-const forestMap = Array(11).fill('#.............#');
-forestMap[0] = forestMap[10] = '###############';
+const forestMap = Array(11).fill('#'+'.'.repeat(37)+'#');
+forestMap[0] = forestMap[10] = '#'.repeat(forestMap[1].length);
 function wall(x,y){
     const layout = round === 4 ? forestMap : map;
     return layout[Math.floor(y)]?.[Math.floor(x)] !== '.';
@@ -97,9 +97,18 @@ const forestTrees = [
     [2.6,4.55,1.8,2.7],[2.9,6.7,1.4,3.1],[3.4,3.5,1.2,2.5],
     [4.4,7.7,1.9,3.2],[5.3,3.55,1.4,3.2],[5.7,6.35,1.8,2.8],
     [6.7,3.95,1.3,2.6],[7.1,7.4,1.7,3.1],[8.3,2.6,1.4,3.2],
-    [8.7,6.5,1.8,3.3],[9.8,4.7,1.5,2.9],[10.6,7.7,1.2,2.6],
-    [11.5,2.5,1.6,3.1],[12.2,6.2,1.8,3.3],[13.4,4.8,1.4,3],
-    [13.3,8.5,1.9,3.2]
+    [8.7,6.5,1.8,3.3],[9.8,3.6,1.5,2.9],[10.6,7.7,1.2,2.6],
+    [11.5,2.5,1.6,3.1],[12.2,6.2,1.8,3.3],[13.4,3.8,1.4,3],
+    [13.3,8.5,1.9,3.2],[13.9,2.35,1.3,2.8],[14.7,6.8,1.7,3.1],
+    [15.5,5.5,1.4,2.7],[16.3,2.1,1.8,3.2],[16.8,7.6,1.5,3],
+    [17.6,5.8,1.2,2.9],[18.4,3.3,1.6,3.3],[18.6,1.7,1.4,2.6],
+    [19.7,6.9,1.5,3.2],[20.3,5.2,1.2,2.8],[21.6,2.9,1.8,3.1],
+    [22.5,7.8,1.9,3.3],[23.4,2.1,1.4,2.7],[24.2,5.8,1.5,3],
+    [25.5,3.1,1.3,2.9],[26.1,6.3,1.7,3.2],[26.7,1.6,1.4,2.6],
+    [27.4,4.7,1.2,3.1],[28.8,7.2,1.8,3.3],[29.2,2.4,1.6,2.8],
+    [30.6,5.5,1.5,3],[31.7,2.7,1.4,3.2],[32.1,6.8,1.7,2.9],
+    [33.5,4.8,1.3,2.7],[34.6,2,1.7,3.2],[35.2,7.4,1.6,3],
+    [36,5.7,1.2,2.9],[36.8,4.4,1.6,3.3],[37,1.7,1.4,2.6]
 ].map(([x,y,w,h])=>['tree',x,y,w,h]);
 art.tree = picture(56,96,(b,g)=>{
     g.fillStyle='#26382f';
@@ -165,13 +174,22 @@ function laugh(){
 let notice;
 function clearNotice(){
     notice?.cancel();
+    notice=null;
     el('location').textContent='';el('objective').textContent='';
 }
-function showNotice(location,objective){
+function showNotice(location,objective,blink=false){
     if(el('location').textContent===location && el('objective').textContent===objective)return;
     el('location').textContent=location;el('objective').textContent=objective;
     notice?.cancel();
     const still=reducedMotion.matches;
+    if(blink){
+        notice=el('place').animate([
+            {opacity:1,easing:'step-end'},
+            {opacity:still?1:0,offset:.45},
+            {opacity:still?1:0}
+        ],{duration:1500,iterations:Infinity});
+        return;
+    }
     notice=el('place').animate([
         {opacity:1,transform:still?'none':'scale(1.06)'},
         {opacity:1,transform:'none',offset:.84},
@@ -206,7 +224,7 @@ function interact(){
         clock=0;
         nextLaugh=2.2;
         Object.assign(player,{x:1.5,y:5.5,a:0});
-        mara={x:12.7,y:3.3};
+        mara={x:36.07,y:3.3};
         source=mara;
         el('hint').hidden=true;
         canvas.setAttribute('aria-label','First-person view of the forest');
@@ -320,7 +338,7 @@ function update(dt){
     if(round===3 && room(player.x,player.y)==='Kitchen'){
         const distance=Math.hypot(player.x-fridge.x,player.y-fridge.y);
         const approach=Math.min(1,Math.max(0,(distance-1)/2.2));
-        pace=.54+(pace-.54)*approach;
+        pace=(.54+(pace-.54)*approach)*.5;
     }else if(round===4){
         const dx=mara.x-player.x,dy=mara.y-player.y;
         if(walkX*dx+walkY*dy>0){
@@ -350,8 +368,11 @@ function update(dt){
     const target=round===3?source:mara;
     el('hint').hidden=!canReach(target,1.45);el('hint').textContent=round===3?'E · Look behind the fridge':'E · Found you!';
     const location=room(player.x,player.y);
-    if(round===3 && clock>=2.1)showNotice(location,'Kitchen.');
-    else if(round<3 && location!==el('location').textContent)showNotice(location,'');
+    if(round===3){
+        if(location==='Kitchen'){
+            if(notice)clearNotice();
+        }else if(clock>=2.1)showNotice('','KITCHEN',true);
+    }else if(location!==el('location').textContent)showNotice(location,'');
 }
 function render(){
     ctx.imageSmoothingEnabled=false;const cos=Math.cos(player.a),sin=Math.sin(player.a);
