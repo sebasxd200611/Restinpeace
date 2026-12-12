@@ -21,7 +21,12 @@ const map = [
     '#....#...#....#',
     '###############'
 ];
-function wall(x,y){return map[Math.floor(y)]?.[Math.floor(x)] !== '.';}
+const forestMap = Array(11).fill('#.............#');
+forestMap[0] = forestMap[10] = '###############';
+function wall(x,y){
+    const layout = round === 4 ? forestMap : map;
+    return layout[Math.floor(y)]?.[Math.floor(x)] !== '.';
+}
 function room(x,y){
     if(y<4.8) return x<5?'Bedroom':x<10?'Study':'Kitchen';
     if(y>7) return x<5?'Laundry':x<10?'Sitting room':'Dining room';
@@ -67,6 +72,18 @@ const furnishings=[
     ['shelf',1.45,8.7,.85,1.25],['window',13.8,6,1,.95,.8],
     ['shelf',11.4,9.5,1.25,1.3]
 ];
+const forestTrees = [
+    [2.1,4.1],[2.5,7.1],[3.4,3.1],[4.1,7.9],[5.3,2.6],[5.1,6.9],
+    [6.4,4],[7.1,7.4],[8.3,2.6],[8.7,6.5],[9.8,4.5],[10.6,7.7],
+    [11.8,2.8],[12.2,6.2],[13.4,4.5],[13.3,8.5]
+].map(([x,y])=>['tree',x,y,1.7,3.4]);
+art.tree = picture(40,80,b=>{
+    b(17,20,8,60,'#232821');b(18,25,2,55,'#393a2a');b(23,34,3,46,'#151914');
+    for(let i=0;i<5;i++){
+        b(13-i*2,5+i*8,15+i*4,11,'#121c15');
+        b(16-i*2,6+i*8,8+i*2,5,'#1d2a1e');
+    }
+});
 const player={x:7.5,y:5.6,a:0};
 let phase='menu',round=0,clock=0,nextLaugh=0,mara=null,source=null;
 let audio,buffer,loading; const voices=new Set();
@@ -106,7 +123,7 @@ function begin(n){
     clearNotice();
     silence();round=n;phase='count';clock=0;nextLaugh=0;
     Object.assign(player,{x:7.5,y:5.65,a:0});
-    mara=n===1?{x:1.55,y:3.4}:n===2?{x:13.5,y:8.6}:{x:8.48,y:5.22};
+    mara=n===1?{x:1.55,y:3.4}:n===2?{x:13.5,y:8.6}:null;
     source=n===3?fridge:mara;
     el('panel').hidden=true;el('hint').hidden=true;el('count').hidden=false;
     canvas.focus();
@@ -120,6 +137,20 @@ function canReach(p,range){
 function interact(){
     if(phase!=='seek'||!canReach(round===3?source:mara,1.45))return;
     if(round<3){begin(round+1);return;}
+    if(round===3){
+        silence();
+        round=4;
+        clock=0;
+        nextLaugh=2.2;
+        Object.assign(player,{x:1.5,y:5.5,a:0});
+        mara={x:12.7,y:3.3};
+        source=mara;
+        el('hint').hidden=true;
+        canvas.setAttribute('aria-label','First-person view of the forest');
+        canvas.focus();
+        showNotice('','Find Mara');
+        return;
+    }
     phase='end';silence();clearNotice();document.querySelector('main').classList.remove('playing');el('hint').hidden=true;el('panel').hidden=false;
     if(document.pointerLockElement===canvas)document.exitPointerLock();
     el('panel').classList.add('ending');el('title').textContent="Nobody's here";
@@ -207,6 +238,7 @@ function update(dt){
         if(clock<3.4)return;
         phase='seek';clock=0;nextLaugh=round===3?1.45:.35;el('count').hidden=true;
         if(round<3)showNotice(room(player.x,player.y),'Find Mara');
+        if(round===3)showNotice('','MARA\nIS\nYOU');
     }
     if(phase!=='seek')return;
     player.a+=((+keys.has('arrowright'))-(+keys.has('arrowleft')))*2.05*dt;
@@ -225,20 +257,24 @@ function update(dt){
     for(const v of voices)v.positionSound();
     const target=round===3?source:mara;
     el('hint').hidden=!canReach(target,1.45);el('hint').textContent=round===3?'E · Look behind the fridge':'E · Found you!';
+    if(round===4)return;
     const location=room(player.x,player.y);
-    if(round===3)showNotice(location,clock<2?'':'The laugh came from the kitchen.');
-    else if(location!==el('location').textContent)showNotice(location,'');
+    if(round===3 && clock>=2.1)showNotice(location,'Kitchen.');
+    else if(round<3 && location!==el('location').textContent)showNotice(location,'');
 }
 function render(){
     ctx.imageSmoothingEnabled=false;const cos=Math.cos(player.a),sin=Math.sin(player.a);
+    const forest=round===4;
     for(let y=0;y<H;y++){
         const floor=y>horizon, k=Math.abs(y-horizon)/H;
-        const r=Math.floor((floor?53:67)+k*62);ctx.fillStyle='rgb('+r+','+Math.floor(r*.83)+','+Math.floor(r*.66)+')';ctx.fillRect(0,y,W,1);
+        const r=Math.floor((floor?53:67)+k*62);
+        ctx.fillStyle=forest?(floor?`rgb(${14+k*22},${20+k*22},${15+k*13})`:'#101918'):'rgb('+r+','+Math.floor(r*.83)+','+Math.floor(r*.66)+')';
+        ctx.fillRect(0,y,W,1);
         if(floor){
             const z=.79*focal/(y-horizon);
             for(let x=0;x<W;x+=3){
                 const side=(x-W/2)*z/focal,wx=player.x+cos*z-sin*side,wy=player.y+sin*z+cos*side;
-                if((Math.floor(wx*2)+Math.floor(wy*2))&1){ctx.fillStyle='#251e1826';ctx.fillRect(x,y,3,1);}
+                if((Math.floor(wx*2)+Math.floor(wy*2))&1){ctx.fillStyle=forest?'#34412d35':'#251e1826';ctx.fillRect(x,y,3,1);}
             }
         }
     }
@@ -249,12 +285,14 @@ function render(){
         let ax=(rx<0?player.x-mx:mx+1-player.x)*ix,ay=(ry<0?player.y-my:my+1-player.y)*iy,z,vertical;
         do{vertical=ax<ay;if(vertical){z=ax;ax+=ix;mx+=sx;}else{z=ay;ay+=iy;my+=sy;}}while(!wall(mx,my));
         depth[x]=z;const edge=vertical?player.y+z*ry:player.x+z*rx;
+        if(forest)continue;
         const tex=walls[room(player.x+rx*(z-.02),player.y+ry*(z-.02))];
         const top=horizon-1.01*focal/z,h=1.8*focal/z;
         ctx.drawImage(tex,Math.floor((edge-Math.floor(edge))*64),0,1,64,x,top,1,h);
         ctx.fillStyle='rgba(20,14,16,'+Math.min(.68,.06*z+(vertical?.10:0))+')';ctx.fillRect(x,top,1,h);
     }
-    const sprites=mara?[...furnishings,['mara',mara.x,mara.y,.53,1.23]]:furnishings;
+    const scenery=forest?forestTrees:furnishings;
+    const sprites=mara?[...scenery,['mara',mara.x,mara.y,.53,1.23]]:scenery;
     const visible=sprites.map(([id,x,y,w,h,lift=0])=>{
         const dx=x-player.x,dy=y-player.y;return {id,w,h,lift,z:dx*cos+dy*sin,side:dy*cos-dx*sin};
     }).filter(o=>o.z>.18).sort((a,b)=>b.z-a.z);

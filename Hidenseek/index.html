@@ -14,7 +14,7 @@ button{font:bold 13px monospace;background:#d8c6a5;color:#2e211b;border:3px outs
 #hint{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);min-width:max-content}
 #place{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.45rem;text-align:center;padding:0 5vw;pointer-events:none;opacity:0;text-transform:uppercase;color:#fff9ec;text-shadow:2px 3px #301b17}
 #location{font:bold clamp(12px,2vw,20px) monospace;letter-spacing:.22em}
-#objective{font:900 clamp(30px,min(9vw,13vh),96px)/.94 Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+#objective{font:900 clamp(30px,min(9vw,13vh),96px)/.94 Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance;white-space:pre-line}
 #count::before{content:"Close your eyes";display:block;font:bold 16px monospace;text-transform:uppercase;margin-bottom:.6rem}
 #joystick{display:none;position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:clamp(88px,25vmin,124px);aspect-ratio:1;place-items:center;border:2px solid #d8c6a5aa;border-radius:50%;background:#201915aa;touch-action:none;user-select:none}
 #joystick-thumb{width:42%;aspect-ratio:1;border-radius:50%;background:#d8c6a5cc;pointer-events:none}.touch-help{display:none}
@@ -35,4 +35,4 @@ button{font:bold 13px monospace;background:#d8c6a5;color:#2e211b;border:3px outs
 <div id="count" hidden></div><button id="hint" hidden></button></div>
 <div id="place" role="status" aria-live="polite" aria-atomic="true"><span id="location"></span><strong id="objective"></strong></div>
 <div id="joystick" aria-hidden="true"><div id="joystick-thumb"></div></div>
-</main><script src="game.js"></script></body></html>
+</main><script src="game.js?v=round-three-kitchen"></script></body></html>
