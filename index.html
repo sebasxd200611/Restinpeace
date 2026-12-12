@@ -166,6 +166,7 @@
         .forest-video {
             position: absolute;
             inset: 0;
+            z-index: 2;
             place-items: center;
         }
 
@@ -185,7 +186,6 @@
             grid-area: 1 / 1;
             width: min(48vmin, 18rem);
             aspect-ratio: 1;
-            background: #000;
             pointer-events: none;
         }
 
@@ -195,6 +195,7 @@
             height: 100%;
             object-fit: cover;
             opacity: 0;
+            mask-image: radial-gradient(ellipse closest-side, black 45%, transparent 100%);
         }
 
         .forest-video button {
