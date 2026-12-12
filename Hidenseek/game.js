@@ -314,15 +314,23 @@ function update(dt){
     player.a+=((+keys.has('arrowright'))-(+keys.has('arrowleft')))*2.05*dt;
     const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'))-stick.y;
     const s=Number(keys.has('d'))-Number(keys.has('a'))+stick.x;
+    const c=Math.cos(player.a),t=Math.sin(player.a);
+    const walkX=f*c-s*t,walkY=f*t+s*c;
     let pace=2.15;
     if(round===3 && room(player.x,player.y)==='Kitchen'){
         const distance=Math.hypot(player.x-fridge.x,player.y-fridge.y);
         const approach=Math.min(1,Math.max(0,(distance-1)/2.2));
-        pace=.6+(pace-.6)*approach;
+        pace=.54+(pace-.54)*approach;
+    }else if(round===4){
+        const dx=mara.x-player.x,dy=mara.y-player.y;
+        if(walkX*dx+walkY*dy>0){
+            // Reach minimum speed just before the centered jumpscare.
+            const approach=Math.min(1,Math.max(0,(Math.hypot(dx,dy)-2.95)/1.75));
+            pace=.6+(pace-.6)*approach;
+        }
     }
     const speed=pace*dt/Math.max(1,Math.hypot(f,s));
-    const c=Math.cos(player.a),t=Math.sin(player.a);
-    move((f*c-s*t)*speed,(f*t+s*c)*speed);
+    move(walkX*speed,walkY*speed);
     if(round===4){
         const dx=mara.x-player.x,dy=mara.y-player.y;
         const z=dx*c+dy*t,side=dy*c-dx*t;
