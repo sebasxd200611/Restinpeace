@@ -23,6 +23,7 @@ button,#next-video{font:bold 13px monospace;background:#d8c6a5;color:#2e211b;bor
 [hidden]{display:none!important}@media(pointer:coarse),(max-width:640px){main.playing #joystick{display:grid}.touch-help{display:block}.keyboard-help{display:none}#hint{bottom:max(16px,env(safe-area-inset-bottom));left:auto;right:max(16px,env(safe-area-inset-right));transform:none;min-height:44px}}
 .ending h1{color:#fff;font-style:normal;font-weight:normal;text-shadow:none;outline:none}
 .panel.ending{background:#000;gap:1.5rem}
+#speech{position:absolute;top:68%;width:100%;text-align:center;padding:0 10px;pointer-events:none;font:italic clamp(16px,4vmin,32px) Georgia;color:#fff6e6;text-shadow:1px 2px 3px #000}
 </style></head><body><main>
 <div class="screen"><canvas id="view" width="320" height="200" aria-label="First-person view of Mara's house" tabindex="0"></canvas>
 <div class="panel" id="panel"><h1 id="title" tabindex="-1">Hide &amp; Seek</h1><button id="start">Play</button>
@@ -33,6 +34,7 @@ button,#next-video{font:bold 13px monospace;background:#d8c6a5;color:#2e211b;bor
 <p>Turn your sound on</p><button id="ready">Start counting</button>
 <button id="rotate" hidden>Use auto-rotate</button></div>
 <div id="count" hidden></div><button id="hint" hidden></button></div>
+<div id="speech" aria-live="polite"></div>
 <div id="place" role="status" aria-live="polite" aria-atomic="true"><span id="location"></span><strong id="objective"></strong></div>
 <div id="joystick" aria-hidden="true"><div id="joystick-thumb"></div></div>
-</main><script src="game.js?v=mobile-fullscreen"></script></body></html>
+</main><script src="game.js?v=forest-floor"></script></body></html>

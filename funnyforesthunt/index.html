@@ -385,6 +385,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="trails.css">
 </head>
 <body>
     <audio id="forest-beat" src="forest-beat.wav" autoplay loop preload="auto"></audio>
@@ -437,6 +438,9 @@
     <audio id="forest-arrow-sound" src="../forest-arrow.mp3" preload="auto"></audio>
     <audio id="forest-error-sound" src="../forest-error.mp3" preload="auto"></audio>
     <audio id="forest-poster-song" src="../forest-mara-song.mp3" preload="auto"></audio>
+    <dialog id="memory" aria-label="Recuerdo"><button type="button"><img alt=""><p lang="en" aria-live="polite"></p></button></dialog>
+    <script src="doodles.js"></script>
+    <script src="trails.js"></script>
     <script>
         const scenes = Array.from(document.querySelectorAll('.forest-scene'));
         const crossroads = document.getElementById('cruce');
@@ -592,13 +596,13 @@
 
                 event.preventDefault();
                 playForestSound(arrowSound, errorSound);
-                if (link.classList.contains('arrow-back') && history.state?.fromCrossroads) {
+                if (link.classList.contains('arrow-back') && history.state?.from === link.hash.slice(1)) {
                     history.back();
                     return;
                 }
                 history.pushState({
                     scene: link.hash.slice(1),
-                    fromCrossroads: Boolean(link.closest('#cruce'))
+                    from: link.closest('section').id
                 }, '');
                 showScene(true);
             });
@@ -614,6 +618,16 @@
             showCrossroadsFault(activeScene === crossroads && history.state?.crossroadsFault === true);
             for (const scene of scenes) {
                 scene.hidden = scene !== activeScene;
+            }
+            if (history.state?.inspect && !hash) {
+                openMemory(activeScene.id);
+                return;
+            }
+            if (memory.open) {
+                memory.close();
+                beat.volume = 1;
+                activeScene.querySelector('.find').focus({preventScroll:true});
+                return;
             }
             if (moveFocus) activeScene.focus({ preventScroll: true });
         }
