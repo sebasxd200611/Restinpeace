@@ -520,9 +520,10 @@ function finishGame(){
     el('panel').classList.add('ending');el('title').textContent="You've lost";
     el('start').hidden=true;el('next-video').hidden=false;el('title').focus();
 }
+let landscapeLocked=false;
 function releaseLandscape(){
-    if(el('rotate').hidden)return;
-    el('rotate').hidden=true;
+    if(!landscapeLocked)return;
+    landscapeLocked=false;
     screen.orientation.unlock();
 }
 async function enterGameScreen(){
@@ -534,10 +535,9 @@ async function enterGameScreen(){
     try{
         await screen.orientation.lock('landscape');
     }catch{return;}
-    el('rotate').hidden=false;
+    landscapeLocked=true;
     if(phase==='end'||document.hidden)releaseLandscape();
 }
-el('rotate').onclick=releaseLandscape;
 document.addEventListener('fullscreenchange',()=>{
     if(!document.fullscreenElement)releaseLandscape();
 });

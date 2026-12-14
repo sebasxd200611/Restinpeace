@@ -2,5 +2,10 @@
 body{background:white}
 #star{position:fixed;pointer-events:none;z-index:-1;width:min(106vw,102vh);height:auto;left:50%;top:56%;transform:translate(-50%,-56%);image-rendering:pixelated}
 @media(max-aspect-ratio:3/4){#star{width:min(115vw,78vh);top:60%}}
+#eyes{position:fixed;right:6vw;bottom:max(8vh,env(safe-area-inset-bottom));display:grid;place-items:center;width:84px;height:48px}
+#eyes img{opacity:.095;filter:grayscale(1);image-rendering:pixelated}
+#eyes:is(:hover,:focus-visible,:active) img{opacity:.65}
+@media(pointer:coarse){#eyes img{opacity:.16}}
 </style><canvas id="star" width="184" height="184" aria-hidden="true"></canvas>
-<script src="gaze.js" defer></script><p>im sorry i keep getting it wrong<br>i know how much time you spent making this<br>i really do like it<br>i just dont like being in it</p><p><a href=../hidenseek/>try again</a></p>
+<script src="gaze.js" defer></script><p>im sorry i keep getting it wrong<br>i know how much time you spent making this<br>i really do like it<br>i just dont like being in it</p><p><a href="../hidenseek/">try again &#9825;</a></p>
+<a id="eyes" href="https://www.youtube.com/watch?v=ivuydAuZabc" aria-label="Watch without"><img src="eyes.png" width="69" height="17" alt=""></a>
