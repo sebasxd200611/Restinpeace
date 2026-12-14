@@ -92,7 +92,7 @@ for(const [id,photo,label,x,y,,paths] of trails){
         spot.innerHTML='<svg aria-hidden="true" width="38" height="26" viewBox="0 0 38 26"><path d="M2 13 Q17 -6 36 12 Q21 32 2 13Z" fill="#141213" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="13" r="8" fill="currentColor"/><circle cx="19" cy="13" r="4"/><circle cx="21" cy="11" r="1.5" fill="white"/></svg>';
         }
         memory.addEventListener('close',()=>{
-            if(memory.dataset.scene===id)revealEye();
+            if(memory.dataset.scene===id && shots.has(id))revealEye();
         });
     }
     scene.append(spot);
@@ -108,6 +108,11 @@ for(const [id,photo,label,x,y,,paths] of trails){
     };
     new ResizeObserver(position).observe(img);
     spot.onclick=()=>{
+        if(!shots.has(id)){
+            history.pushState({scene:id,aim:true},'');
+            aim(id);
+            return;
+        }
         history.pushState({scene:id,inspect:true,eye:spot.classList.contains('eye')},'');
         openMemory(id);
     };
@@ -159,3 +164,71 @@ detail.addEventListener('animationend',event=>{
     if(event.animationName==='vanish' && memory.open && history.state?.eye) history.back();
 });
 memory.oncancel=e=>{e.preventDefault();history.back()};
+
+const roll=document.querySelector('#roll');
+const album=document.querySelector('#album');
+const finder=document.querySelector('#finder');
+const shutter=document.querySelector('#snap');
+const targets=trails.filter(row=>row[5].length);
+const shots=new Map();
+const storageKey='ffh.photos.1';
+try {
+    const saved=JSON.parse(sessionStorage.getItem(storageKey)||'{}');
+    for(const [id] of targets)if(saved[id]?.startsWith('data:image/jpeg;'))shots.set(id,saved[id]);
+} catch {}
+function updateRoll(){
+    const complete=shots.size===targets.length;
+    document.querySelector('.arrow-center').hidden=!complete;
+    roll.querySelector('span').textContent=shots.size+'/'+targets.length;
+    roll.setAttribute('aria-label','Ver fotos: '+shots.size+' de '+targets.length);
+    album.querySelector('p').textContent=complete?'Go back to the crossroads!':'Take a picture of every drawing!';
+    for(const [id] of targets)document.querySelector('#'+id+' .find').classList.toggle('taken',shots.has(id));
+}
+updateRoll();
+roll.onclick=()=>{
+    const grid=album.querySelector('div');
+    grid.replaceChildren();
+    for(const [id,,label] of targets){
+        const tile=document.createElement('span');
+        if(shots.has(id)){
+            const photo=new Image();
+            photo.alt=id==='interior'?'Linterna':label;
+            photo.src=shots.get(id);
+            tile.append(photo);
+        }else tile.textContent='?';
+        grid.append(tile);
+    }
+    album.showModal();
+};
+function aim(id){
+    finder.dataset.target=id;
+    finder.showModal();
+    shutter.focus();
+}
+finder.firstElementChild.onclick=()=>history.back();
+finder.oncancel=e=>{e.preventDefault();history.back()};
+const shutterSound=new Audio('shutter.wav');
+shutterSound.preload='auto';
+shutter.onclick=()=>{
+    const id=finder.dataset.target;
+    const scene=document.getElementById(id);
+    const picture=scene.firstElementChild;
+    const drawing=scene.querySelector('.find canvas');
+    if(!picture.naturalWidth || !drawing || shots.has(id))return;
+    const canvas=document.createElement('canvas');
+    canvas.width=192;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(picture,0,0,192,128);
+    const [,,,x,y]=byId.get(id);
+    ctx.drawImage(drawing,192*(id==='interior'?41:x)/100-17,128*(id==='interior'?73:y)/100-17,34,34);
+    shots.set(id,canvas.toDataURL('image/jpeg',.67));
+    shutterSound.currentTime=0;
+    shutterSound.play().catch(()=>{});
+    try {sessionStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(shots)))} catch {}
+    updateRoll();
+    history.replaceState({scene:id,inspect:true},'');
+    finder.close();
+    openMemory(id);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        memory.animate([{opacity:.25},{opacity:1}],180);
+};

@@ -422,7 +422,8 @@
                 <button type="button" hidden>Reproducir video</button>
             </div>
             <a class="forest-arrow arrow-left" href="#izquierda" aria-label="Tomar el sendero izquierdo"></a>
-            <button type="button" class="forest-arrow arrow-center" aria-label="Intentar avanzar por el sendero central" aria-controls="forest-poster forest-faces forest-question forest-video" aria-expanded="false"></button>
+            <a class="forest-arrow arrow-back" href="#entrada" aria-label="Volver a la entrada"></a>
+            <button hidden type="button" class="forest-arrow arrow-center" aria-label="Intentar avanzar por el sendero central" aria-controls="forest-poster forest-faces forest-question forest-video" aria-expanded="false"></button>
             <a class="forest-arrow arrow-right" href="#derecha" aria-label="Tomar el sendero derecho"></a>
         </section>
         <section id="izquierda" class="forest-scene" aria-label="Sendero izquierdo" tabindex="-1" hidden>
@@ -438,6 +439,9 @@
     <audio id="forest-arrow-sound" src="../forest-arrow.mp3" preload="auto"></audio>
     <audio id="forest-error-sound" src="../forest-error.mp3" preload="auto"></audio>
     <audio id="forest-poster-song" src="../forest-mara-song.mp3" preload="auto"></audio>
+    <button id="roll" type="button" aria-label="Ver fotos"><svg width="33" height="26" viewBox="0 0 36 28" aria-hidden="true"><path fill="#ff83ca" stroke="#34142e" stroke-width="2" d="M2 7L10 6 13 2 23 3 25 7 34 6 35 25 1 26Z"/><circle cx="18" cy="16" r="7" fill="#241b3a" stroke="#fff3a7" stroke-width="3"/><path stroke="white" stroke-width="3" d="M27 11h4"/></svg><span aria-live="polite"></span></button>
+    <dialog id="album" lang="en"><form method="dialog"><button aria-label="Close">&times;</button></form><strong>Funny Forest Hunt</strong><p>Take a picture of every drawing!</p><div></div></dialog>
+    <dialog id="finder" lang="en"><button type="button" aria-label="Cancel">&times;</button><button id="snap" type="button">Take photo!</button></dialog>
     <dialog id="memory" aria-label="Recuerdo"><button type="button"><img alt=""><p lang="en" aria-live="polite"></p></button></dialog>
     <script src="doodles.js"></script>
     <script src="trails.js"></script>
@@ -578,7 +582,7 @@
         });
 
         centerArrow.addEventListener('click', () => {
-            if (history.state?.crossroadsFault) return;
+            if (centerArrow.hidden || history.state?.crossroadsFault) return;
 
             history.pushState({ scene: crossroads.id, crossroadsFault: true }, '');
             showCrossroadsFault(true, true);
@@ -615,18 +619,24 @@
             if (hash || history.state?.scene !== activeScene.id) {
                 history.replaceState({ scene: activeScene.id }, '', location.pathname + location.search);
             }
-            showCrossroadsFault(activeScene === crossroads && history.state?.crossroadsFault === true);
+            finder.close();
+            album.close();
+            showCrossroadsFault(!centerArrow.hidden && activeScene === crossroads && history.state?.crossroadsFault === true);
             for (const scene of scenes) {
                 scene.hidden = scene !== activeScene;
             }
-            if (history.state?.inspect && !hash) {
+            if (history.state?.aim && !hash && !shots.has(id)) {
+                aim(id);
+                return;
+            }
+            if ((history.state?.inspect || history.state?.aim) && !hash) {
                 openMemory(activeScene.id);
                 return;
             }
             if (memory.open) {
                 memory.close();
                 beat.volume = 1;
-                activeScene.querySelector('.find').focus({preventScroll:true});
+                activeScene.querySelector('.find')?.focus({preventScroll:true});
                 return;
             }
             if (moveFocus) activeScene.focus({ preventScroll: true });

@@ -358,7 +358,7 @@ function watchMara(distance,offset,approaching){
     }
     const elapsed=now-watchingSince-15000;
     const words=elapsed<4000?'how did you get here?':
-        elapsed>=5000&&elapsed<10500?"does he know you're here?":'';
+        elapsed>=5000&&elapsed<10500?"he came back the next day":'';
     if(el('speech').textContent!==words)el('speech').textContent=words;
 }
 function enterForest(){

@@ -80,3 +80,19 @@
     #memory.inside[open] img {animation:vanish 1.9s step-end forwards}
 }
  #memory.inside.empty-view img {visibility:hidden!important}
+
+.arrow-center[hidden],body:has(.forest-fault) #roll,body:has(#finder[open]) :is(.forest-arrow,#roll,#enable-beat){display:none}
+#roll,#finder button,#album button {cursor:pointer;background:#100b15e8;color:#ffe9b4;border:2px solid #ff69b9;font:bold 18px "Courier New",monospace;box-shadow:2px 2px #592453;min-height:44px;min-width:44px}
+#roll {position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px}
+.find.taken:not(.eye)::after{content:'✓';position:absolute;bottom:0;right:0;background:#12100e;color:#beff84;font:bold 19px monospace}
+#finder {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;box-shadow:inset 0 0 0 6px #0009}
+#finder::backdrop{background:transparent}
+#finder button:first-child {position:absolute;right:4%;top:4%;font-size:26px}
+#snap {position:absolute;bottom:max(5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:0 16px}
+body:has(#finder[open]) .find::before {content:'';position:absolute;inset:-5px;border:3px solid #fff8cc;clip-path:polygon(0 0,30% 0,30% 30%,70% 30%,70% 0,100% 0,100% 30%,70% 30%,70% 70%,100% 70%,100% 100%,70% 100%,70% 70%,30% 70%,30% 100%,0 100%,0 70%,30% 70%,30% 30%,0 30%)}
+#album{width:min(440px,80vw);max-height:80dvh;background:#110c17;color:#fff2c6;border:3px double #ff83ca;font:16px "Courier New",monospace}
+#album::backdrop{background:#000b}
+#album button{float:right;font-size:24px}
+#album div{clear:both;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#album span{display:grid;place-items:center;aspect-ratio:1.5;background:#241c2a;color:#ff83ca}
+#album img{width:100%;image-rendering:pixelated}
