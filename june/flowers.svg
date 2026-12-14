@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="230" viewBox="0 0 280 230">
+<defs>
+  <g id="flower" fill="#f498bf">
+    <ellipse cy="-5" rx="3" ry="5"/>
+    <ellipse cy="-5" rx="3" ry="5" transform="rotate(72)"/>
+    <ellipse cy="-5" rx="3" ry="5" transform="rotate(144)"/>
+    <ellipse cy="-5" rx="3" ry="5" transform="rotate(216)"/>
+    <ellipse cy="-5" rx="3" ry="5" transform="rotate(288)"/>
+    <circle r="3" fill="#ffe5a4"/>
+  </g>
+</defs>
+<g opacity=".16">
+  <use href="#flower" transform="translate(31 47) rotate(15)"/>
+  <use href="#flower" transform="translate(190 155) rotate(-20) scale(.8)"/>
+  <use href="#flower" transform="translate(212 141) scale(.4)"/>
+  <path stroke="#ffddbd" d="M118 78h6m-3-3v6M241 20h4m-2-2v4M64 182h5m-2.5-2.5v5"/>
+</g>
+</svg>

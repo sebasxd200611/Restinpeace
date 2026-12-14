@@ -23,6 +23,39 @@ article + article, .note + article, footer { border: 0; padding: 0; margin: 22px
 p, figcaption { max-width: 85ch }
 figure { margin: 18px 0 }
 figure img { display: block; margin: 0 0 6px; max-width: 100% }
+.june-flower { color:inherit; display:inline-block; padding:6px; margin:-6px; text-decoration:none }
+.june-flower:is(:hover,:focus-visible) { color:#fff6ab }
+#bench { display:block; width:120px; margin:18px 0 0 auto }
+#bench img { display:block; width:100%; height:auto }
+#bench:is(:hover,:focus-visible) { outline:1px dotted #edc6da }
+@media (min-width: 940px) {
+  #bench { position:fixed; right:16px; bottom:16px }
+  #memories { padding-right:140px }
+}
+body:has(#msn:not([hidden])) {
+  background: #000;
+  isolation: isolate;
+  color: #f3efff;
+  font: 16px Verdana, sans-serif;
+}
+#mountain {
+  background: url("/missingyou/ridge.png") 0 0 / 504px auto repeat;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .8;
+}
+.site:has(#msn:not([hidden])) { margin: 8px }
+.site:has(#msn:not([hidden])) :is(header, nav, aside) { display: none }
+#msn { padding-top:8px }
+#msn article { margin:0 0 42vh }
+#msn time { display:block; margin-bottom:20px }
+#msn p { font:bold clamp(19px, 4.7vw, 24px)/1.3 Verdana, sans-serif; margin: .83em 0; text-shadow: 1px 1px 2px #020318 }
+#msn p.pause { margin-top: 12vh }
+#msn article:last-child p:last-child { margin-top: 34vh }
 </style>
 </head>
 <body>
@@ -34,6 +67,8 @@ figure img { display: block; margin: 0 0 6px; max-width: 100% }
 </header>
 <nav aria-label="Main">
 <a href="#home">Home</a>
+<a href="#updates">Updates</a>
+<a href="#memories">Memories</a>
 <a href="#photos">Photo album</a>
 <a href="#guestbook">Guestbook</a>
 <a href="#links">Links</a>
@@ -69,21 +104,91 @@ figure img { display: block; margin: 0 0 6px; max-width: 100% }
 <p>I never met Mara. I was one of the people who put up flyers when she went missing. Mine was the one at the bus stop across from the woods.</p>
 <p>Somebody took it down on Monday. There’s still a little square of tape on the glass.</p>
 <p>I wanted to put her picture somewhere it could stay.</p>
-<p class="signature">— June &#10047;</p>
+<p class="signature">— June <a class="june-flower" href="june/" aria-label="About June">&#10047;</a></p>
+</article>
+</section>
+<section id="updates" hidden>
+<h2>Updates</h2>
+<article>
+<h3><time datetime="09-14">September 14</time></h3>
+<p>does anyone remember what mara's youtube account was called? i tried her name but i keep getting videos of a little girl playing piano.</p>
+<p>if you remember it please <a href="#links">email me</a>!</p>
+</article>
+<article>
+<h3><time datetime="09-08">September 8</time></h3>
+<p>her mom said i could borrow a few pictures for the <a href="#photos">album</a> once i get my scanner working again.</p>
+<p>she asked if i could scan the backs too. mara wrote on all of them.</p>
+</article>
+<article>
+<h3><time datetime="09-03">September 3</time></h3>
+<p>i finally got the music working!!!<br>sorry if its too loud. i had my speakers turned all the way down when i put it up here.</p>
+</article>
+<p class="signature">&mdash; June <a class="june-flower" href="june/" aria-label="About June">&#10047;</a></p>
+</section>
+<section id="memories" hidden>
+<h2>Memories</h2>
+<p class="note">a few people said i could put their emails up here. thank you for letting me read these. &mdash; June <a class="june-flower" href="june/" aria-label="About June">&#10047;</a></p>
+<article>
+<h3>lizzie_84</h3>
+<p>she drew a face on the bottom of each of her shoes. when the bus stopped next to ours she'd put her feet up against the window so the kids on the other bus could see them.</p>
+<p>i used to have to tell her when they were looking lol</p>
+</article>
+<article>
+<h3>Anonymous</h3>
+<p>mara hated having her picture taken but she took that little silver camera everywhere. i asked her once how come she got to be in charge of all the pictures.</p>
+<p>she said because i bought the batteries</p>
+</article>
+<article>
+<h3>Mrs. Velden</h3>
+<p>She'd call down from her room and ask us to turn the television down. Then a minute later she'd call down again and ask us to keep talking.</p>
+<p>She liked to hear us from upstairs.</p>
+</article>
+<a id="bench" href="/missingyou"><img src="funnyforesthunt/photos/8.jpg" width="288" height="192" alt="The bench at night. Read old MSN conversations."></a>
+</section>
+<section id="msn" hidden aria-label="MSN Messenger history">
+<div id="mountain" aria-hidden="true"></div>
+<article aria-label="Late night conversation">
+<time datetime="22:43">22:43</time>
+<p>That was... amazing...</p>
+<p>i know, i never imagined we would do something like this, like, ever</p>
+<p>We should do this more often</p>
+<p>i know, right?</p>
+<p>.</p>
+<p>.</p>
+<p class="pause">i love you Mara</p>
+<p>i've been wanting to tell you something for a while</p>
+<p>What is it ?</p>
+<p>do you think we'll ever stop talking to each other ?</p>
+<p>Why do you say that?</p>
+<p class="pause">i dont know</p>
+<p>sometimes people just stop talking</p>
+<p>even if nothing happened</p>
+<p>We won't</p>
+<p>how do you know ?</p>
+<p>Because I know you</p>
+<p>and i know you too</p>
+<p>.</p>
+<p>.</p>
+<p class="pause">promise ?</p>
+<p>I promise</p>
 </article>
 </section>
 <section id="photos" hidden>
 <h2>Photo album</h2>
-<p>These are the only two pictures I have.</p>
+<figure><img src="album-overlook.png" alt="An empty wooden bench overlooking the valley in daylight"><figcaption>I was told this was her favorite place.</figcaption></figure>
 <figure><img src="album-road.jpg" alt="The tree line seen from across the road"><figcaption>The view from the bus stop. I took this on my last day of searching.</figcaption></figure>
+<figure><img src="album-bus-stop.jpg" alt="Mara's missing person flyer taped to the glass of the bus shelter across from the woods"><figcaption>This is the one I put up. I had to go back for more tape.</figcaption></figure>
 <figure><img src="album-flyer.webp" alt="Mara's missing person flyer"><figcaption>The copy I kept. I wish I had the whole photo.</figcaption></figure>
 </section>
 <section id="guestbook" hidden>
 <h2>Guestbook</h2>
 <p class="note">Signing is closed. I’ve kept the messages that were here before.</p>
+<article><h3>M &#9825;</h3><p>i keep forgetting that i cant call her anymore</p></article>
 <article><h3>lizzie_84</h3><p>we rode the same bus. she used to draw eyelashes on all the smiley faces in the fog on the windows.</p></article>
+<article><h3>M &#9825;</h3><p>her mom still asks me if i want to stay for dinner</p></article>
 <article><h3>Anonymous</h3><p>she always picked the middle one</p><a href="funnyforesthunt/">funnyforesthunt</a></article>
 <article><h3>June</h3><p>To whoever left that link, could you please tell me where you found it?</p></article>
+<article><h3>M &#9825;</h3><p>we were supposed to finish something together</p></article>
 <article><h3>June</h3><p>@anonymous hello???????</p></article>
 </section>
 <section id="links" hidden>
@@ -109,7 +214,7 @@ function updateMusic(){
 }
 music.addEventListener('play',updateMusic);
 music.addEventListener('pause',updateMusic);
-const sections=document.querySelectorAll('a[href="#photos"], a[href="#guestbook"], a[href="#links"]');
+const sections=document.querySelectorAll('a[href="#updates"], a[href="#memories"], a[href="#photos"], a[href="#guestbook"], a[href="#links"]');
 function tryOnNavigation(){
     if(music.paused) startMusic();
 }
