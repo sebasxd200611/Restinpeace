@@ -1,0 +1,4 @@
+body { background:white; color:black; font:16px "Times New Roman",serif }
+nav a { display:block; width:fit-content; padding:7px 0 }
+.last { margin-top:2em }
+@media (pointer:coarse) { nav a { padding:13px 0 } }
